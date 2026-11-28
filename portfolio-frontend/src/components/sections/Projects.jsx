@@ -6,66 +6,159 @@ import './Projects.css';
 
 /**
  * MacBookDisplay
- * Renders the 3D scaled MacBook mockup with live embedded website or screenshot
- * and ambient color halo glow.
+ * Renders the MacBook hardware mockup with crisp native-resolution live iframe
+ * embedding (single-pass 2D scaling, zero nested 3D/transform rasterization),
+ * viewport-aware lazy mounting, and high-res fallback support for blocked hosts.
  */
 function MacBookDisplay({ project, index, onOpenModal }) {
   const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [iframeFailed, setIframeFailed] = useState(false);
+  const [shouldMountIframe, setShouldMountIframe] = useState(index === 0);
+  const [iframeMetrics, setIframeMetrics] = useState({ scale: 0.3890625, height: 725 });
   const stageRef = useRef(null);
-  const [dynamicScale, setDynamicScale] = useState(null);
+  const frameRef = useRef(null);
 
+  const hasEmbed = Boolean(project.hasLiveEmbed && project.embedUrl);
+  const fallbackSrc = project.fallbackImage || project.image || null;
+
+  // Lazy-mount offscreen iframes once near viewport; keep mounted to prevent scroll reloads
   useEffect(() => {
+    if (!hasEmbed || shouldMountIframe) return;
     const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setShouldMountIframe(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldMountIframe(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '320px 0px', threshold: 0.01 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasEmbed, shouldMountIframe]);
+
+  // Timeout guard if a host silently blocks embedding or fails to respond
+  useEffect(() => {
+    if (!shouldMountIframe || !hasEmbed || iframeLoaded || iframeFailed) return;
+    const timer = setTimeout(() => {
+      setIframeFailed(true);
+    }, 15000);
+    return () => clearTimeout(timer);
+  }, [shouldMountIframe, hasEmbed, iframeLoaded, iframeFailed]);
+
+  // Measure un-transformed screen frame and compute exact 1280px desktop scale
+  useEffect(() => {
+    const el = frameRef.current;
     if (!el) return;
 
-    const measureAndScale = (entries) => {
-      const entry = entries ? entries[0] : null;
-      const width = entry ? entry.contentRect.width : el.offsetWidth;
-      if (width > 40) {
-        // Fits the 620px hardware base within container width; scale up to 0.98 on wide screens
-        const calculatedScale = Math.min(0.98, Math.max(0.42, (width - 12) / 620));
-        const rounded = Math.round(calculatedScale * 100) / 100;
-        setDynamicScale((prev) => (prev !== rounded ? rounded : prev));
+    const DESKTOP_VIEWPORT_WIDTH = 1280;
+
+    const measureFrame = () => {
+      const width = el.clientWidth;
+      const height = el.clientHeight;
+      if (width > 20 && height > 20) {
+        const scale = width / DESKTOP_VIEWPORT_WIDTH;
+        const scaledHeight = Math.ceil(height / scale);
+        setIframeMetrics((prev) =>
+          Math.abs(prev.scale - scale) < 0.0005 && prev.height === scaledHeight
+            ? prev
+            : { scale, height: scaledHeight }
+        );
       }
     };
 
-    measureAndScale();
+    measureFrame();
 
-    const observer = new ResizeObserver(measureAndScale);
-    observer.observe(el);
-    return () => observer.disconnect();
+    let observer;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(measureFrame);
+      observer.observe(el);
+    }
+    window.addEventListener('resize', measureFrame);
+
+    return () => {
+      if (observer) observer.disconnect();
+      window.removeEventListener('resize', measureFrame);
+    };
   }, []);
 
-  const hasEmbed = Boolean(project.hasLiveEmbed && project.embedUrl);
+  const showFallback = !hasEmbed || iframeFailed;
 
   return (
     <div
       className="project-laptop-wrapper"
       style={{
-        '--project-accent': project.accent || 'var(--color-ocean-teal)',
-        ...(dynamicScale ? { '--laptop-scale': dynamicScale } : {})
+        '--project-accent': project.accent || 'var(--color-ocean-teal)'
       }}
     >
       {/* Ambient Radial Color Glow behind the MacBook */}
       <div className="laptop-ambient-glow" aria-hidden="true" />
 
-      {/* 3D Scaled Laptop Stage */}
+      {/* Fluid Container-Query Scaled Laptop Stage (Zero nested CSS scale transforms) */}
       <div ref={stageRef} className="laptop-stage">
         <div className="laptop-scaler">
           <div className="laptop">
-            {/* 3D Rotating Screen Lid (Open by default) */}
+            {/* Screen Lid */}
             <div className="screen">
               {/* Active Screen Viewport */}
               <div className="macbook-screen-viewport">
                 <div
+                  ref={frameRef}
                   className="macbook-screen-frame"
                   onClick={() => hasEmbed && onOpenModal(project)}
                   style={{ cursor: hasEmbed ? 'pointer' : 'default' }}
                   title={hasEmbed ? 'Click to open interactive preview' : project.title}
                 >
-                  {/* Loading indicator when iframe is loading */}
-                  {hasEmbed && !iframeLoaded && (
+                  {/* High-Resolution Fallback Screenshot / Blocked Host View */}
+                  {showFallback && (
+                    <div className="macbook-screen-fallback">
+                      {fallbackSrc ? (
+                        <img
+                          src={fallbackSrc}
+                          alt={`${project.title} Preview`}
+                          className="macbook-preview-fallback"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : (
+                        <div className="macbook-fallback-card">
+                          <span className="macbook-fallback-title">{project.title}</span>
+                          <span className="macbook-fallback-subtitle">
+                            {project.embedBlockedReason || 'Preview unavailable in embedded frame'}
+                          </span>
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="macbook-fallback-link"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <ExternalLink size={12} />
+                            <span>Open Live Website</span>
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Loading indicator while iframe is loading */}
+                  {hasEmbed && !iframeLoaded && !iframeFailed && (
                     <div className="macbook-screen-loading">
+                      {fallbackSrc && (
+                        <img
+                          src={fallbackSrc}
+                          alt=""
+                          aria-hidden="true"
+                          className="macbook-preview-fallback"
+                        />
+                      )}
                       <div className="macbook-loading-indicator">
                         <span className="macbook-spinner" />
                         <span>Loading live app...</span>
@@ -73,15 +166,23 @@ function MacBookDisplay({ project, index, onOpenModal }) {
                     </div>
                   )}
 
-                  {/* Live Injected Iframe */}
-                  {hasEmbed && (
+                  {/* Live Injected Iframe (Mounted when near viewport, kept alive) */}
+                  {hasEmbed && shouldMountIframe && !iframeFailed && (
                     <iframe
                       src={project.embedUrl}
                       title={`${project.title} Live Preview`}
                       className={`macbook-live-iframe ${iframeLoaded ? 'macbook-live-iframe--loaded' : 'macbook-live-iframe--loading'}`}
                       loading={index === 0 ? 'eager' : 'lazy'}
+                      scrolling="no"
                       onLoad={() => setIframeLoaded(true)}
+                      onError={() => setIframeFailed(true)}
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      style={{
+                        width: '1280px',
+                        height: `${iframeMetrics.height}px`,
+                        transform: `scale(${iframeMetrics.scale})`,
+                        transformOrigin: '0 0'
+                      }}
                     />
                   )}
                 </div>

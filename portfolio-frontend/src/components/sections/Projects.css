@@ -263,11 +263,12 @@
     opacity 0.65s ease 0.18s;
 }
 
-/* In-View Settled State: Smooth GPU slide snap into position */
+/* In-View Settled State: Drop 3D compositing layer after entrance for razor-sharp iframes */
 .project-zigzag-row.is-in-view .zigzag-col--text,
 .project-zigzag-row.is-in-view .zigzag-col--media {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
+  will-change: auto;
 }
 
 /* Staggered Timeline for Inner Text Elements */
@@ -574,104 +575,62 @@
 }
 
 /* =======================================================
-   3D SCALED LAPTOP STAGE
+   FLUID HARDWARE-PROPORTIONAL LAPTOP STAGE
+   Zero nested CSS scale() or 3D rasterization layers so
+   live iframes render at native HiDPI sharpness.
    ======================================================= */
 .laptop-stage {
   position: relative;
   width: 100%;
-  height: calc(336px * var(--laptop-scale, 0.76));
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  perspective: 1600px;
 }
 
 .laptop-scaler {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%) scale(var(--laptop-scale, 0.76));
-  transform-origin: top center;
-  width: 620px;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
-}
-
-/* Subtle physical float lift on hover (screen stays permanently open) */
-.project-showcase-item:hover .laptop-scaler {
-  transform: translateX(-50%) translateY(-8px) scale(var(--laptop-scale, 0.76));
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
 /* =======================================================
-   3D MACBOOK HARDWARE ARCHITECTURE (Open by default)
+   MACBOOK HARDWARE ARCHITECTURE (Fluid Container-Query Units)
+   Preserves exact 620x332 hardware proportions at any width
    ======================================================= */
 .laptop {
   position: relative;
-  width: 620px;
-  transform-style: preserve-3d;
+  width: 100%;
+  max-width: 608px;
+  container-type: inline-size;
 }
 
-/* 3D Screen Lid — Smooth, symmetrical, and naturally curved physical hardware */
+/* Screen Lid — Smooth, symmetrical, naturally curved physical hardware */
 .laptop .screen {
-  border-radius: 20px 20px 4px 4px;
+  border-radius: 3.226cqi 3.226cqi 0.645cqi 0.645cqi;
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.18),
-    inset 0 0 0 2px #c8cacb,
+    inset 0 0 0 max(1.5px, 0.323cqi) #c8cacb,
     inset 0 1px 1.5px rgba(255, 255, 255, 0.5),
-    inset 0 0 0 10px #0b0c10;
-  height: 318px;
-  width: 518px;
+    inset 0 0 0 max(5px, 1.613cqi) #0b0c10;
+  width: 83.548cqi;
+  aspect-ratio: 518 / 318;
   margin: 0 auto;
   position: relative;
   background-color: #0b0c10;
-  transform-style: preserve-3d;
-  transform: perspective(1400px) rotateX(0deg);
-  transform-origin: 50% 100%;
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
   overflow: hidden;
   box-sizing: border-box;
-}
-
-/* Staggered lid opening intro animation when section scrolls into view */
-.projects-section.is-visible .project-showcase-item:nth-child(1) .screen {
-  animation: macbookLidOpenIntro 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-}
-
-.projects-section.is-visible .project-showcase-item:nth-child(2) .screen {
-  animation: macbookLidOpenIntro 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
-}
-
-.projects-section.is-visible .project-showcase-item:nth-child(3) .screen {
-  animation: macbookLidOpenIntro 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both;
-}
-
-@keyframes macbookLidOpenIntro {
-  0% {
-    transform: perspective(1400px) rotateX(-65deg);
-  }
-
-  100% {
-    transform: perspective(1400px) rotateX(0deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .projects-section.is-visible .project-showcase-item .screen {
-    animation: none;
-    transform: perspective(1400px) rotateX(0deg);
-  }
 }
 
 /* Centered FaceTime Camera Sensor in Upper Bezel (Zero Protrusion) */
 .laptop .screen::before {
   content: "";
   position: absolute;
-  top: 4px;
+  top: max(2px, 0.645cqi);
   left: 50%;
   transform: translateX(-50%);
-  width: 4px;
-  height: 4px;
+  width: max(3px, 0.645cqi);
+  height: max(3px, 0.645cqi);
   background: #18191d;
   border-radius: 50%;
   box-shadow: 0 0 1px rgba(255, 255, 255, 0.35), inset 0 0 1px #050608;
@@ -682,10 +641,10 @@
 /* Screen Bottom Chin & Hinge Bezel */
 .laptop .screen::after {
   background: linear-gradient(to bottom, #272727, #0d0d0d);
-  border-radius: 0 0 4px 4px;
+  border-radius: 0 0 0.645cqi 0.645cqi;
   bottom: 0;
   content: "";
-  height: 26px;
+  height: max(12px, 4.194cqi);
   left: 0;
   position: absolute;
   width: 100%;
@@ -696,28 +655,28 @@
 .laptop .keyboard {
   background: radial-gradient(circle at center, #e2e3e4 85%, #a9abac 100%);
   border: solid #a0a3a7;
-  border-radius: 2px 2px 12px 12px;
+  border-radius: 0.323cqi 0.323cqi 1.935cqi 1.935cqi;
   border-width: 1px 2px 0 2px;
   box-shadow: inset 0 -2px 8px 0 #6c7074;
-  height: 24px;
-  margin-top: -10px;
+  height: max(12px, 3.871cqi);
+  margin-top: min(-5px, -1.613cqi);
   position: relative;
-  width: 620px;
+  width: 100%;
   z-index: 9;
 }
 
 /* Keyboard Thumb Opening Groove */
 .laptop .keyboard::after {
   background: #e2e3e4;
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 1.613cqi 1.613cqi;
   box-shadow: inset 0 0 4px 2px #babdbf;
   content: "";
-  height: 10px;
+  height: max(5px, 1.613cqi);
   left: 50%;
-  margin-left: -60px;
+  margin-left: -9.677cqi;
   position: absolute;
   top: 0;
-  width: 120px;
+  width: 19.355cqi;
 }
 
 /* Bottom Rubber Feet */
@@ -725,13 +684,13 @@
   background: 0 0;
   border-radius: 0 0 3px 3px;
   bottom: -2px;
-  box-shadow: -270px 0 #272727, 250px 0 #272727;
+  box-shadow: -43.548cqi 0 #272727, 40.323cqi 0 #272727;
   content: "";
   height: 2px;
   left: 50%;
-  margin-left: -10px;
+  margin-left: -1.613cqi;
   position: absolute;
-  width: 40px;
+  width: 6.452cqi;
 }
 
 /* =======================================================
@@ -739,21 +698,17 @@
    ======================================================= */
 .macbook-screen-viewport {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  width: 498px;
-  height: 282px;
-  border-radius: 10px 10px 0 0;
+  top: max(5px, 1.613cqi);
+  left: max(5px, 1.613cqi);
+  right: max(5px, 1.613cqi);
+  bottom: max(12px, 4.194cqi);
+  border-radius: 1.613cqi 1.613cqi 0 0;
   overflow: hidden;
   background-color: #0b0c10;
   z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
-  -webkit-mask-image: -webkit-radial-gradient(white, black);
-  mask-image: radial-gradient(white, black);
-  transform: translateZ(0);
-  isolation: isolate;
 }
 
 .macbook-screen-frame {
@@ -765,22 +720,24 @@
   background-color: #08080c;
 }
 
-/* Embedded Scaled Desktop Iframe */
+/* Embedded Scaled Desktop Iframe (Single-pass crisp 2D scale) */
 .macbook-live-iframe {
   position: absolute;
   top: 0;
   left: 0;
   width: 1280px;
   height: 725px;
-  transform: scale(0.3890625);
   transform-origin: 0 0;
   border: none;
+  margin: 0;
+  padding: 0;
+  display: block;
+  overflow: hidden;
   background-color: transparent;
   pointer-events: none;
   /* Safe by default so user can scroll portfolio freely */
-  transition: opacity 0.5s ease;
+  transition: opacity 0.45s ease;
   z-index: 5;
-  -webkit-overflow-scrolling: touch;
 }
 
 .macbook-live-iframe--loading {
@@ -808,6 +765,47 @@
   z-index: 1;
   background-color: #08080c;
   border-radius: inherit;
+}
+
+.macbook-fallback-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+  background: radial-gradient(circle at center, rgba(var(--color-deep-steel-blue-rgb), 0.35), #09090f 80%);
+  color: var(--color-white);
+}
+
+.macbook-fallback-title {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.macbook-fallback-subtitle {
+  font-size: 0.72rem;
+  color: var(--color-light-gray);
+  opacity: 0.85;
+  max-width: 260px;
+}
+
+.macbook-fallback-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: var(--color-ocean-teal);
+  color: var(--color-white);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .macbook-screen-loading {
@@ -1737,7 +1735,8 @@
   .project-zigzag-row.is-in-view .zigzag-col--text,
   .project-zigzag-row.is-in-view .zigzag-col--media {
     opacity: 1 !important;
-    transform: translate3d(0, 0, 0) !important;
+    transform: none !important;
+    will-change: auto !important;
   }
 
   .project-title-large {

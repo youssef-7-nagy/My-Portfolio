@@ -185,35 +185,72 @@
 }
 
 /* ==========================================================================
-   MASONRY GALLERY GRID
+   RESPONSIVE PORTFOLIO GALLERY GRID
+   Desktop: 3 columns | Tablet: 2 columns | Mobile: 2 columns (down to 320px)
    ========================================================================== */
 
 .glimpses-masonry-grid {
-  column-count: 3;
-  column-gap: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
   width: 100%;
 }
 
 @media (max-width: 1024px) {
   .glimpses-masonry-grid {
-    column-count: 2;
-    column-gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
+  .glimpses-section {
+    padding: 2.75rem 0;
+  }
+
+  .glimpses-container {
+    max-width: 100%;
+    padding-inline: 10px;
+  }
+
+  .glimpses-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .glimpses-filter-row {
+    margin-bottom: 1.35rem;
+  }
+
+  .glimpses-filter-pills {
+    gap: 8px;
+  }
+
+  .glimpses-filter-btn {
+    padding: 7px 12px;
+    font-size: 0.78rem;
+    gap: 6px;
+    border-radius: var(--radius-md);
+  }
+
   .glimpses-masonry-grid {
-    column-count: 1;
-    column-gap: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .glimpses-masonry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
   }
 }
 
 /* Individual Card */
 .glimpses-gallery-card {
-  break-inside: avoid;
-  display: inline-block;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  margin-bottom: 1.25rem;
+  margin: 0;
   position: relative;
   border-radius: var(--radius-xl);
   overflow: hidden;
@@ -245,6 +282,7 @@
 .glimpses-card-media {
   position: relative;
   width: 100%;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   background: #0d1117;
 }
@@ -253,6 +291,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
   display: block;
   transition: transform 0.75s cubic-bezier(0.33, 1, 0.68, 1);
 }
@@ -690,6 +729,43 @@
    ========================================================================== */
 
 @media (max-width: 768px) {
+  .glimpses-gallery-card {
+    border-radius: clamp(10px, 2.5vw, 16px);
+  }
+
+  .glimpses-card-media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .glimpses-card-idle-strip {
+    padding: 0.9rem 0.55rem 0.45rem;
+  }
+
+  .glimpses-card-idle-title {
+    font-size: clamp(0.68rem, 2.6vw, 0.82rem);
+  }
+
+  .glimpses-card-overlay {
+    padding: 0.65rem;
+  }
+
+  .glimpses-card-expand-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .glimpses-card-overlay-meta {
+    font-size: 0.58rem;
+  }
+
+  .glimpses-card-overlay-title {
+    font-size: 0.78rem;
+  }
+
+  .glimpses-card-overlay-client {
+    font-size: 0.66rem;
+  }
+
   .glimpses-lightbox-dialog {
     max-height: 96vh;
     border-radius: 16px;

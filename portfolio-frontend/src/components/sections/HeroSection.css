@@ -577,7 +577,7 @@
    ========================================================================== */
 @media (max-width: 768px) {
   .hero-editorial {
-    min-height: 100svh;
+    min-height: auto;
     height: auto;
     overflow-x: hidden;
     overflow-y: visible;
@@ -609,7 +609,7 @@
     width: 100%;
     max-width: 480px;
     margin: 0 auto;
-    padding: calc(72px + env(safe-area-inset-top, 0px)) 16px clamp(28px, 4.5vh, 44px) 16px;
+    padding: calc(72px + env(safe-area-inset-top, 0px)) 16px clamp(20px, 3vh, 32px) 16px;
     position: relative;
     z-index: 3;
     text-align: center;
@@ -653,7 +653,7 @@
   /* 3. Flanking Headline Words (HEY, / I'M) around head */
   .hero-mobile-flank {
     position: absolute;
-    top: clamp(14px, 3.5vh, 36px);
+    top: clamp(6px, 1.5vh, 18px);
     left: 0;
     right: 0;
     display: flex;
@@ -715,7 +715,7 @@
     text-transform: uppercase;
     letter-spacing: -0.03em;
     line-height: 0.85;
-    margin: clamp(-54px, -8vh, -36px) 0 0 0;
+    margin: clamp(-68px, -10vh, -48px) 0 0 0;
     padding: 0;
     text-align: center;
     z-index: 4;

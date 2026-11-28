@@ -458,10 +458,7 @@ export default function WebsiteGlimpses({ searchQuery = '' }) {
                 aria-label={`Open ${project.name} in full screen viewer`}
               >
                 {/* Image */}
-                <div
-                  className="glimpses-card-media"
-                  style={{ height: project.height || '280px' }}
-                >
+                <div className="glimpses-card-media">
                   <img
                     src={project.thumb}
                     alt={project.name}

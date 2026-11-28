@@ -4,11 +4,22 @@ import codiImg from '../../assets/pop-up/codi.png';
 import { X } from 'lucide-react';
 import './FloatingPenguinContact.css';
 
+// In-memory session flag: stays dismissed across internal navigation/re-renders,
+// resets naturally on full browser page refresh.
+let sessionWidgetDismissed = false;
+
 export default function FloatingPenguinContact({ splashActive = false }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isClockOpen, setIsClockOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [hasDraggedMove, setHasDraggedMove] = useState(false);
   const [isSnapping, setIsSnapping] = useState(false);
+  const [isOverDismiss, setIsOverDismiss] = useState(false);
+  const [isDismissing, setIsDismissing] = useState(false);
+  const [isDismissed, setIsDismissed] = useState(() => sessionWidgetDismissed);
+  const [isMobileView, setIsMobileView] = useState(
+    () => (typeof window !== 'undefined' ? window.innerWidth <= 768 : false)
+  );
   const [position, setPosition] = useState(null); // { x, y }
 
   const widgetRef = useRef(null);
@@ -20,12 +31,20 @@ export default function FloatingPenguinContact({ splashActive = false }) {
   const currentPosRef = useRef({ x: 0, y: 0 });
   const hasMovedRef = useRef(false);
   const isDraggingRef = useRef(false);
+  const isOverDismissRef = useRef(false);
   const snapTimerRef = useRef(null);
+  const dismissTimerRef = useRef(null);
 
   // Constants - Sleek, comfortable size on mobile
   const WIDGET_WIDTH = 88;
   const WIDGET_HEIGHT = 88;
-  const getEdgeMargin = (vw) => (vw <= 768 ? 4 : 16);
+  const getEdgeMargin = (vw) => (vw <= 768 ? 12 : 16);
+  const getBottomMargin = (vw) => (vw <= 768 ? 18 : 28);
+
+  const getDismissZoneCenter = (vw, vh) => ({
+    x: vw / 2,
+    y: vh - 52
+  });
 
   // Two-stage opening: when popup opens, smoothly expand the social clock radar after a short delay
   useEffect(() => {
@@ -41,15 +60,16 @@ export default function FloatingPenguinContact({ splashActive = false }) {
     };
   }, [isOpen]);
 
-  // 1. Initial Positioning at Bottom-Right of Viewport (Close to edge like Reference Image)
+  // 1. Initial Positioning at Bottom-Right of Viewport
   useEffect(() => {
     const initPos = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const isMobile = vw <= 768;
+      setIsMobileView(vw <= 768);
       const edgeMargin = getEdgeMargin(vw);
+      const bottomMargin = getBottomMargin(vw);
       const initialX = Math.max(edgeMargin, vw - WIDGET_WIDTH - edgeMargin);
-      const initialY = Math.max(edgeMargin, vh - WIDGET_HEIGHT - (isMobile ? 80 : 28));
+      const initialY = Math.max(edgeMargin, vh - WIDGET_HEIGHT - bottomMargin);
       const coords = { x: initialX, y: initialY };
       currentPosRef.current = coords;
       setPosition(coords);
@@ -59,49 +79,83 @@ export default function FloatingPenguinContact({ splashActive = false }) {
 
     // Re-dock or clamp on window resize
     const handleResize = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      setIsMobileView(vw <= 768);
       setPosition(prev => {
         if (!prev) return prev;
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
         const edgeMargin = getEdgeMargin(vw);
+        const bottomMargin = getBottomMargin(vw);
         const isRightDocked = prev.x >= (vw - WIDGET_WIDTH) / 2;
         const newX = isRightDocked
           ? Math.max(edgeMargin, vw - WIDGET_WIDTH - edgeMargin)
           : edgeMargin;
-        const newY = Math.max(edgeMargin, Math.min(vh - WIDGET_HEIGHT - edgeMargin, prev.y));
-        return { x: newX, y: newY };
+        const newY = Math.max(edgeMargin, Math.min(vh - WIDGET_HEIGHT - bottomMargin, prev.y));
+        const next = { x: newX, y: newY };
+        currentPosRef.current = next;
+        return next;
       });
     };
 
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      if (snapTimerRef.current) clearTimeout(snapTimerRef.current);
+      if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+    };
   }, []);
 
-  // 2. Apple AssistiveTouch Snapping logic (Snaps close to edge on mobile)
+  // 2. Nearest Edge / Corner Snapping logic
   const snapToNearestEdge = useCallback((currentX, currentY) => {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const isMobile = vw <= 768;
     const edgeMargin = getEdgeMargin(vw);
+    const bottomMargin = getBottomMargin(vw);
     const midPoint = (vw - WIDGET_WIDTH) / 2;
 
     const targetX = currentX < midPoint
       ? edgeMargin
       : Math.max(edgeMargin, vw - WIDGET_WIDTH - edgeMargin);
 
-    const bottomSafeMargin = isMobile ? 60 : edgeMargin;
-    const targetY = Math.max(
-      edgeMargin,
-      Math.min(vh - WIDGET_HEIGHT - bottomSafeMargin, currentY)
-    );
+    const maxBottomY = vh - WIDGET_HEIGHT - bottomMargin;
+    let targetY = Math.max(edgeMargin, Math.min(maxBottomY, currentY));
+
+    // Snap neatly into top or bottom corner when released near vertical edges
+    if (targetY - edgeMargin < 72) {
+      targetY = edgeMargin;
+    } else if (maxBottomY - targetY < 72) {
+      targetY = maxBottomY;
+    }
 
     setIsSnapping(true);
-    setPosition({ x: targetX, y: targetY });
+    const next = { x: targetX, y: targetY };
+    currentPosRef.current = next;
+    setPosition(next);
 
     if (snapTimerRef.current) clearTimeout(snapTimerRef.current);
     snapTimerRef.current = setTimeout(() => {
       setIsSnapping(false);
     }, 450);
+  }, []);
+
+  // Execute smooth dismissal into the X target and hide for current page session
+  const triggerDismissal = useCallback((dz) => {
+    isDraggingRef.current = false;
+    setIsDragging(false);
+    setHasDraggedMove(false);
+    setIsDismissing(true);
+    setPosition({
+      x: dz.x - WIDGET_WIDTH / 2,
+      y: dz.y - WIDGET_HEIGHT / 2
+    });
+    if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+    dismissTimerRef.current = setTimeout(() => {
+      sessionWidgetDismissed = true;
+      setIsDismissed(true);
+      setIsDismissing(false);
+      setIsOverDismiss(false);
+      isOverDismissRef.current = false;
+    }, 250);
   }, []);
 
   // 3. Pointer Event Handlers for Reliable Dragging (Mouse & Touch)
@@ -112,6 +166,9 @@ export default function FloatingPenguinContact({ splashActive = false }) {
     pointerStartRef.current = { x: e.clientX, y: e.clientY };
     widgetStartRef.current = position || { x: 0, y: 0 };
     hasMovedRef.current = false;
+    setHasDraggedMove(false);
+    isOverDismissRef.current = false;
+    setIsOverDismiss(false);
     isDraggingRef.current = true;
     setIsDragging(true);
     setIsSnapping(false);
@@ -130,9 +187,9 @@ export default function FloatingPenguinContact({ splashActive = false }) {
     const dy = e.clientY - pointerStartRef.current.y;
     const dist = Math.hypot(dx, dy);
 
-    if (dist > 5) {
+    if (dist > 5 && !hasMovedRef.current) {
       hasMovedRef.current = true;
-      // Requirement 3: Close/hide Get in Touch immediately as soon as dragging begins!
+      setHasDraggedMove(true);
       if (isOpen) {
         setIsOpen(false);
       }
@@ -141,13 +198,46 @@ export default function FloatingPenguinContact({ splashActive = false }) {
     if (hasMovedRef.current) {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
+      const edgeMargin = getEdgeMargin(vw);
 
       // Allow fluid free movement during drag inside viewport
-      const edgeMargin = getEdgeMargin(vw);
-      const nextX = Math.max(0, Math.min(vw - WIDGET_WIDTH, widgetStartRef.current.x + dx));
-      const nextY = Math.max(edgeMargin, Math.min(vh - WIDGET_HEIGHT - edgeMargin, widgetStartRef.current.y + dy));
+      const rawX = Math.max(edgeMargin, Math.min(vw - WIDGET_WIDTH - edgeMargin, widgetStartRef.current.x + dx));
+      const rawY = Math.max(edgeMargin, Math.min(vh - WIDGET_HEIGHT - edgeMargin, widgetStartRef.current.y + dy));
 
-      const nextCoords = { x: nextX, y: nextY };
+      if (vw <= 768) {
+        const dz = getDismissZoneCenter(vw, vh);
+        const widgetCx = rawX + WIDGET_WIDTH / 2;
+        const widgetCy = rawY + WIDGET_HEIGHT / 2;
+        const distToDismiss = Math.hypot(widgetCx - dz.x, widgetCy - dz.y);
+
+        // Magnetic attraction radius (110px): pulls widget smoothly toward X center
+        // Never dismisses during pointermove — dismissal only happens on pointerup
+        if (distToDismiss <= 110) {
+          if (!isOverDismissRef.current) {
+            isOverDismissRef.current = true;
+            setIsOverDismiss(true);
+          }
+
+          // Magnetic pull interpolation toward X center while keeping finger in control
+          const pullStrength = 1 - Math.max(0, distToDismiss / 110);
+          const targetX = dz.x - WIDGET_WIDTH / 2;
+          const targetY = dz.y - WIDGET_HEIGHT / 2;
+          const pulledCoords = {
+            x: rawX + (targetX - rawX) * (0.45 + pullStrength * 0.5),
+            y: rawY + (targetY - rawY) * (0.45 + pullStrength * 0.5)
+          };
+          currentPosRef.current = pulledCoords;
+          setPosition(pulledCoords);
+          return;
+        }
+
+        if (isOverDismissRef.current) {
+          isOverDismissRef.current = false;
+          setIsOverDismiss(false);
+        }
+      }
+
+      const nextCoords = { x: rawX, y: rawY };
       currentPosRef.current = nextCoords;
       setPosition(nextCoords);
     }
@@ -157,6 +247,7 @@ export default function FloatingPenguinContact({ splashActive = false }) {
     if (!isDraggingRef.current) return;
     isDraggingRef.current = false;
     setIsDragging(false);
+    setHasDraggedMove(false);
 
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
@@ -164,11 +255,21 @@ export default function FloatingPenguinContact({ splashActive = false }) {
       // Ignored
     }
 
+    if (hasMovedRef.current && isOverDismissRef.current && window.innerWidth <= 768) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      triggerDismissal(getDismissZoneCenter(vw, vh));
+      return;
+    }
+
+    setIsOverDismiss(false);
+    isOverDismissRef.current = false;
+
     if (hasMovedRef.current) {
-      // It was a drag: snap smoothly to nearest edge!
+      // It was a drag: snap smoothly to nearest edge/corner!
       snapToNearestEdge(currentPosRef.current.x, currentPosRef.current.y);
     } else {
-      // Requirement 4: It was a clean tap without dragging: toggle contact popup!
+      // Clean tap without dragging: toggle contact popup!
       setIsOpen(prev => !prev);
     }
   };
@@ -177,6 +278,9 @@ export default function FloatingPenguinContact({ splashActive = false }) {
     if (!isDraggingRef.current) return;
     isDraggingRef.current = false;
     setIsDragging(false);
+    setHasDraggedMove(false);
+    setIsOverDismiss(false);
+    isOverDismissRef.current = false;
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {
@@ -304,16 +408,26 @@ export default function FloatingPenguinContact({ splashActive = false }) {
     };
   };
 
-  if (splashActive || !position) return null;
+  if (splashActive || !position || isDismissed) return null;
 
   return (
     <div className="floating-penguin-root" aria-live="polite">
+      {/* Mobile Bottom-Center Magnetic Drag-to-Dismiss X Target */}
+      {isMobileView && isDragging && hasDraggedMove && (
+        <div
+          className={`floating-dismiss-zone ${isOverDismiss ? 'is-active' : ''}`}
+          aria-hidden="true"
+        >
+          <X size={22} strokeWidth={2.5} />
+        </div>
+      )}
+
       {/* Draggable Penguin Character Button */}
       <button
         ref={widgetRef}
         type="button"
         className={`floating-penguin-btn ${isDragging ? 'is-dragging' : ''} ${isSnapping ? 'is-snapping' : ''
-          } ${isOpen ? 'is-open' : ''}`}
+          } ${isOpen ? 'is-open' : ''} ${isOverDismiss ? 'is-magnetic' : ''} ${isDismissing ? 'is-dismissing' : ''}`}
         style={{
           left: `${Math.round(position.x)}px`,
           top: `${Math.round(position.y)}px`

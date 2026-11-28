@@ -13,12 +13,78 @@ export default function SkillsSection() {
   const sectionRef = useRef(null);
   const compositionViewportRef = useRef(null);
   const compositionCanvasRef = useRef(null);
+  const ecosystemGridRef = useRef(null);
+  const stackImgRef = useRef(null);
+  const frontendCardRef = useRef(null);
+  const databaseCardRef = useRef(null);
+  const backendCardRef = useRef(null);
 
   const [isVisible, setIsVisible] = useState(false);
   const [selectedSkill, setSelectedSkill] = useState(() => technicalExpertise.backend.skills[0]); // Default to Node.js
   const [hoveredCard, setHoveredCard] = useState(null);
   const [compositionScale, setCompositionScale] = useState(1);
   const [scaledHeight, setScaledHeight] = useState(null);
+  const [connectorLayout, setConnectorLayout] = useState(null);
+
+  // Compute exact SVG connection coordinates from each 3D layer to its corresponding card
+  const updateConnectorLayout = useCallback(() => {
+    const gridEl = ecosystemGridRef.current;
+    const stackEl = stackImgRef.current;
+    const feEl = frontendCardRef.current;
+    const dbEl = databaseCardRef.current;
+    const beEl = backendCardRef.current;
+    if (!gridEl || !stackEl || !feEl || !dbEl || !beEl) return;
+
+    const gRect = gridEl.getBoundingClientRect();
+    if (gRect.width <= 0 || gRect.height <= 0) return;
+
+    const scale = compositionScale > 0 ? compositionScale : 1;
+    const toLocal = (rect) => ({
+      left: (rect.left - gRect.left) / scale,
+      right: (rect.right - gRect.left) / scale,
+      top: (rect.top - gRect.top) / scale,
+      bottom: (rect.bottom - gRect.top) / scale,
+      width: rect.width / scale,
+      height: rect.height / scale
+    });
+
+    const gW = gRect.width / scale;
+    const gH = gRect.height / scale;
+    const s = toLocal(stackEl.getBoundingClientRect());
+    const fe = toLocal(feEl.getBoundingClientRect());
+    const db = toLocal(dbEl.getBoundingClientRect());
+    const be = toLocal(beEl.getBoundingClientRect());
+
+    if (s.width <= 0 || s.height <= 0) return;
+
+    // 1. Frontend: Top 3D layer (left edge) -> Frontend Development card (right edge)
+    const feStart = { x: s.left + s.width * 0.16, y: s.top + s.height * 0.43 };
+    const feEnd = { x: fe.right + 5, y: fe.top + fe.height * 0.52 };
+    const feDx = Math.max(24, feStart.x - feEnd.x);
+    const fePath = `M ${feStart.x.toFixed(1)} ${feStart.y.toFixed(1)} C ${(feStart.x - feDx * 0.45).toFixed(1)} ${(feStart.y - 6).toFixed(1)}, ${(feEnd.x + feDx * 0.45).toFixed(1)} ${feEnd.y.toFixed(1)}, ${feEnd.x.toFixed(1)} ${feEnd.y.toFixed(1)}`;
+
+    // 2. Backend: Middle 3D layer (right edge) -> Backend Development card (left edge)
+    const beStart = { x: s.left + s.width * 0.84, y: s.top + s.height * 0.56 };
+    const beEnd = { x: be.left - 5, y: be.top + be.height * 0.5 };
+    const beDx = Math.max(24, beEnd.x - beStart.x);
+    const bePath = `M ${beStart.x.toFixed(1)} ${beStart.y.toFixed(1)} C ${(beStart.x + beDx * 0.45).toFixed(1)} ${beStart.y.toFixed(1)}, ${(beEnd.x - beDx * 0.45).toFixed(1)} ${beEnd.y.toFixed(1)}, ${beEnd.x.toFixed(1)} ${beEnd.y.toFixed(1)}`;
+
+    // 3. Database: Bottom 3D layer (left edge) -> Databases card (right edge)
+    const dbStart = { x: s.left + s.width * 0.16, y: s.top + s.height * 0.71 };
+    const dbEnd = { x: db.right + 5, y: db.top + db.height * 0.5 };
+    const dbDx = Math.max(24, dbStart.x - dbEnd.x);
+    const dbPath = `M ${dbStart.x.toFixed(1)} ${dbStart.y.toFixed(1)} C ${(dbStart.x - dbDx * 0.45).toFixed(1)} ${(dbStart.y + 6).toFixed(1)}, ${(dbEnd.x + dbDx * 0.45).toFixed(1)} ${dbEnd.y.toFixed(1)}, ${dbEnd.x.toFixed(1)} ${dbEnd.y.toFixed(1)}`;
+
+    setConnectorLayout({
+      width: gW,
+      height: gH,
+      connections: [
+        { id: 'frontend', path: fePath, start: feStart, dur: '2.8s', delay: '0s' },
+        { id: 'backend', path: bePath, start: beStart, dur: '3.1s', delay: '0.45s' },
+        { id: 'database', path: dbPath, start: dbStart, dur: '2.9s', delay: '0.85s' }
+      ]
+    });
+  }, [compositionScale]);
 
   // Measure available width & canvas height to scale the desktop composition proportionally below 960px
   const updateCompositionScale = useCallback(() => {
@@ -38,7 +104,9 @@ export default function SkillsSection() {
       setCompositionScale(1);
       setScaledHeight(null);
     }
-  }, []);
+
+    window.requestAnimationFrame(updateConnectorLayout);
+  }, [updateConnectorLayout]);
 
   useEffect(() => {
     const viewportEl = compositionViewportRef.current;
@@ -134,199 +202,284 @@ export default function SkillsSection() {
             style={
               compositionScale < 1
                 ? {
-                    width: `${BASE_COMPOSITION_WIDTH}px`,
-                    transform: `scale(${compositionScale})`,
-                    transformOrigin: 'top left',
-                  }
+                  width: `${BASE_COMPOSITION_WIDTH}px`,
+                  transform: `scale(${compositionScale})`,
+                  transformOrigin: 'top left',
+                }
                 : undefined
             }
           >
             {/* 3-Column Interactive Architecture Layout: Left Cards + Center 3D Stack + Right Primary Backend */}
-            <div className="skills-ecosystem-grid">
-          {/* ----- Left Column: Frontend & Databases Cards ----- */}
-          <div className="skills-col skills-col--left">
-            {/* Frontend Development Card */}
-            <div
-              className={`skill-card skill-card--frontend ${hoveredCard === 'frontend' ? 'is-card-hovered' : ''
-                }`}
-              onMouseEnter={() => setHoveredCard('frontend')}
-              onMouseLeave={() => setHoveredCard(null)}
-            >
-              <div className="skill-card__header">
-                <div className="skill-card__icon-box skill-card__icon-box--teal">
-                  <technicalExpertise.frontend.icon size={20} />
-                </div>
-                <div className="skill-card__header-text">
-                  <h3 className="skill-card__title">{technicalExpertise.frontend.title}</h3>
-                  <p className="skill-card__subtitle">{technicalExpertise.frontend.subtitle}</p>
-                </div>
-              </div>
-
-              <div className="skill-card__items-grid">
-                {technicalExpertise.frontend.skills.map((skill) => {
-                  const Icon = skill.icon;
-                  const isSelected = selectedSkill?.id === skill.id;
-                  return (
-                    <button
-                      key={skill.id}
-                      type="button"
-                      className={`skill-item-pill ${isSelected ? 'is-selected' : ''}`}
-                      onClick={() => setSelectedSkill(skill)}
-                      onMouseEnter={() => setSelectedSkill(skill)}
-                      title={`${skill.name} (${skill.level})`}
+            <div className="skills-ecosystem-grid" ref={ecosystemGridRef}>
+              {/* Layer-to-Box Architectural Connection Arrows */}
+              {connectorLayout && (
+                <svg
+                  className="expertise-connectors-svg"
+                  viewBox={`0 0 ${connectorLayout.width} ${connectorLayout.height}`}
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <marker
+                      id="expertise-arrow-teal"
+                      viewBox="0 0 10 10"
+                      refX="8"
+                      refY="5"
+                      markerWidth="6.5"
+                      markerHeight="6.5"
+                      orient="auto"
                     >
-                      <div
-                        className="skill-item-pill__icon"
-                        style={{ '--brand-color': skill.color }}
-                      >
-                        <Icon size={22} />
-                      </div>
-                      <span className="skill-item-pill__name">{skill.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Databases Card */}
-            <div
-              className={`skill-card skill-card--database ${hoveredCard === 'database' ? 'is-card-hovered' : ''
-                }`}
-              onMouseEnter={() => setHoveredCard('database')}
-              onMouseLeave={() => setHoveredCard(null)}
-            >
-              <div className="skill-card__header">
-                <div className="skill-card__icon-box skill-card__icon-box--green">
-                  <technicalExpertise.databases.icon size={20} />
-                </div>
-                <div className="skill-card__header-text">
-                  <h3 className="skill-card__title">{technicalExpertise.databases.title}</h3>
-                  <p className="skill-card__subtitle">{technicalExpertise.databases.subtitle}</p>
-                </div>
-              </div>
-
-              <div className="skill-card__items-grid skill-card__items-grid--db">
-                {technicalExpertise.databases.skills.map((skill) => {
-                  const Icon = skill.icon;
-                  const isSelected = selectedSkill?.id === skill.id;
-                  return (
-                    <button
-                      key={skill.id}
-                      type="button"
-                      className={`skill-item-pill ${isSelected ? 'is-selected' : ''}`}
-                      onClick={() => setSelectedSkill(skill)}
-                      onMouseEnter={() => setSelectedSkill(skill)}
-                      title={`${skill.name} (${skill.level})`}
+                      <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="var(--color-ocean-teal)" />
+                    </marker>
+                    <marker
+                      id="expertise-arrow-yellow"
+                      viewBox="0 0 10 10"
+                      refX="8"
+                      refY="5"
+                      markerWidth="7"
+                      markerHeight="7"
+                      orient="auto"
                     >
-                      <div
-                        className="skill-item-pill__icon"
-                        style={{ '--brand-color': skill.color }}
+                      <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="var(--color-warm-yellow)" />
+                    </marker>
+                  </defs>
+
+                  {connectorLayout.connections.map((conn) => {
+                    const isHighlighted = hoveredCard === conn.id;
+                    return (
+                      <g
+                        key={conn.id}
+                        className={`expertise-conn-group ${isHighlighted ? 'is-highlighted' : ''}`}
                       >
-                        <Icon size={22} />
-                      </div>
-                      <span className="skill-item-pill__name">{skill.name}</span>
-                    </button>
-                  );
-                })}
+                        <path
+                          d={conn.path}
+                          className="expertise-conn-base"
+                        />
+                        <path
+                          id={`exp-path-${conn.id}`}
+                          d={conn.path}
+                          className="expertise-conn-flow"
+                          markerEnd={
+                            isHighlighted
+                              ? 'url(#expertise-arrow-yellow)'
+                              : 'url(#expertise-arrow-teal)'
+                          }
+                        />
+                        <circle
+                          cx={conn.start.x}
+                          cy={conn.start.y}
+                          r={isHighlighted ? '3.6' : '3'}
+                          className="expertise-conn-origin"
+                        />
+                        <circle
+                          r={isHighlighted ? '3' : '2.3'}
+                          className="expertise-conn-particle"
+                        >
+                          <animateMotion
+                            dur={conn.dur}
+                            repeatCount="indefinite"
+                            begin={conn.delay}
+                          >
+                            <mpath href={`#exp-path-${conn.id}`} />
+                          </animateMotion>
+                        </circle>
+                      </g>
+                    );
+                  })}
+                </svg>
+              )}
+
+              {/* ----- Left Column: Frontend & Databases Cards ----- */}
+              <div className="skills-col skills-col--left">
+                {/* Frontend Development Card */}
+                <div
+                  ref={frontendCardRef}
+                  className={`skill-card skill-card--frontend ${hoveredCard === 'frontend' ? 'is-card-hovered' : ''
+                    }`}
+                  onMouseEnter={() => setHoveredCard('frontend')}
+                  onMouseLeave={() => setHoveredCard(null)}
+                >
+                  <div className="skill-card__header">
+                    <div className="skill-card__icon-box skill-card__icon-box--teal">
+                      <technicalExpertise.frontend.icon size={20} />
+                    </div>
+                    <div className="skill-card__header-text">
+                      <h3 className="skill-card__title">{technicalExpertise.frontend.title}</h3>
+                      <p className="skill-card__subtitle">{technicalExpertise.frontend.subtitle}</p>
+                    </div>
+                  </div>
+
+                  <div className="skill-card__items-grid">
+                    {technicalExpertise.frontend.skills.map((skill) => {
+                      const Icon = skill.icon;
+                      const isSelected = selectedSkill?.id === skill.id;
+                      return (
+                        <button
+                          key={skill.id}
+                          type="button"
+                          className={`skill-item-pill ${isSelected ? 'is-selected' : ''}`}
+                          onClick={() => setSelectedSkill(skill)}
+                          onMouseEnter={() => setSelectedSkill(skill)}
+                          title={`${skill.name} (${skill.level})`}
+                        >
+                          <div
+                            className="skill-item-pill__icon"
+                            style={{ '--brand-color': skill.color }}
+                          >
+                            <Icon size={22} />
+                          </div>
+                          <span className="skill-item-pill__name">{skill.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Databases Card */}
+                <div
+                  ref={databaseCardRef}
+                  className={`skill-card skill-card--database ${hoveredCard === 'database' ? 'is-card-hovered' : ''
+                    }`}
+                  onMouseEnter={() => setHoveredCard('database')}
+                  onMouseLeave={() => setHoveredCard(null)}
+                >
+                  <div className="skill-card__header">
+                    <div className="skill-card__icon-box skill-card__icon-box--green">
+                      <technicalExpertise.databases.icon size={20} />
+                    </div>
+                    <div className="skill-card__header-text">
+                      <h3 className="skill-card__title">{technicalExpertise.databases.title}</h3>
+                      <p className="skill-card__subtitle">{technicalExpertise.databases.subtitle}</p>
+                    </div>
+                  </div>
+
+                  <div className="skill-card__items-grid skill-card__items-grid--db">
+                    {technicalExpertise.databases.skills.map((skill) => {
+                      const Icon = skill.icon;
+                      const isSelected = selectedSkill?.id === skill.id;
+                      return (
+                        <button
+                          key={skill.id}
+                          type="button"
+                          className={`skill-item-pill ${isSelected ? 'is-selected' : ''}`}
+                          onClick={() => setSelectedSkill(skill)}
+                          onMouseEnter={() => setSelectedSkill(skill)}
+                          title={`${skill.name} (${skill.level})`}
+                        >
+                          <div
+                            className="skill-item-pill__icon"
+                            style={{ '--brand-color': skill.color }}
+                          >
+                            <Icon size={22} />
+                          </div>
+                          <span className="skill-item-pill__name">{skill.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* ----- Center Column: 3D Stack Architecture Visual (DB.png) ----- */}
+              <div className="skills-col skills-col--center">
+                <div className="skills-center-stack-wrapper">
+                  <img
+                    ref={stackImgRef}
+                    src={dbStackImg}
+                    alt="3D Stacked Architecture Model (Frontend, Backend, Database)"
+                    className="skills-center-stack-img"
+                    draggable={false}
+                    onLoad={() => {
+                      updateCompositionScale();
+                      updateConnectorLayout();
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* ----- Right Column: Backend Development (Primary Specialization) ----- */}
+              <div className="skills-col skills-col--right">
+                <div
+                  ref={backendCardRef}
+                  className={`skill-card skill-card--backend skill-card--primary-highlight ${hoveredCard === 'backend' ? 'is-card-hovered' : ''
+                    }`}
+                  onMouseEnter={() => setHoveredCard('backend')}
+                  onMouseLeave={() => setHoveredCard(null)}
+                >
+                  <div className="skill-card__header">
+                    <div className="skill-card__icon-box skill-card__icon-box--primary">
+                      <technicalExpertise.backend.icon size={22} />
+                    </div>
+                    <div className="skill-card__header-text">
+                      <h3 className="skill-card__title">{technicalExpertise.backend.title}</h3>
+                      <p className="skill-card__subtitle">{technicalExpertise.backend.subtitle}</p>
+                    </div>
+                  </div>
+
+                  <div className="skill-card__items-grid skill-card__items-grid--backend">
+                    {technicalExpertise.backend.skills.map((skill) => {
+                      const Icon = skill.icon;
+                      const isSelected = selectedSkill?.id === skill.id;
+                      return (
+                        <button
+                          key={skill.id}
+                          type="button"
+                          className={`skill-item-pill ${isSelected ? 'is-selected' : ''}`}
+                          onClick={() => setSelectedSkill(skill)}
+                          onMouseEnter={() => setSelectedSkill(skill)}
+                          title={`${skill.name} (${skill.level})`}
+                        >
+                          <div
+                            className="skill-item-pill__icon"
+                            style={{ '--brand-color': skill.color }}
+                          >
+                            <Icon size={22} />
+                          </div>
+                          <span className="skill-item-pill__name">{skill.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* ----- Center Column: 3D Stack Architecture Visual (DB.png) ----- */}
-          <div className="skills-col skills-col--center">
-            <div className="skills-center-stack-wrapper">
-              <img
-                src={dbStackImg}
-                alt="3D Stacked Architecture Model (Frontend, Backend, Database)"
-                className="skills-center-stack-img"
-                draggable={false}
-                onLoad={updateCompositionScale}
-              />
-            </div>
-          </div>
-
-          {/* ----- Right Column: Backend Development (Primary Specialization) ----- */}
-          <div className="skills-col skills-col--right">
-            <div
-              className={`skill-card skill-card--backend skill-card--primary-highlight ${hoveredCard === 'backend' ? 'is-card-hovered' : ''
-                }`}
-              onMouseEnter={() => setHoveredCard('backend')}
-              onMouseLeave={() => setHoveredCard(null)}
-            >
-              <div className="skill-card__header">
-                <div className="skill-card__icon-box skill-card__icon-box--primary">
-                  <technicalExpertise.backend.icon size={22} />
+            {/* Selected Skill Spotlight Card / Details Drawer */}
+            {selectedSkill && (
+              <div className="skill-spotlight-bar" role="status" aria-live="polite">
+                <div className="skill-spotlight-bar__left">
+                  <div
+                    className="skill-spotlight-bar__icon-wrapper"
+                    style={{ '--spotlight-color': selectedSkill.color }}
+                  >
+                    <selectedSkill.icon size={26} />
+                  </div>
+                  <div className="skill-spotlight-bar__meta">
+                    <div className="skill-spotlight-bar__title-row">
+                      <h4 className="skill-spotlight-bar__name">{selectedSkill.name}</h4>
+                      <span className="skill-spotlight-bar__level">{selectedSkill.level}</span>
+                      <span className="skill-spotlight-bar__cat-badge">
+                        {selectedSkill.category.toUpperCase()}
+                      </span>
+                    </div>
+                    <p className="skill-spotlight-bar__desc">{selectedSkill.desc}</p>
+                  </div>
                 </div>
-                <div className="skill-card__header-text">
-                  <h3 className="skill-card__title">{technicalExpertise.backend.title}</h3>
-                  <p className="skill-card__subtitle">{technicalExpertise.backend.subtitle}</p>
-                </div>
-              </div>
 
-              <div className="skill-card__items-grid skill-card__items-grid--backend">
-                {technicalExpertise.backend.skills.map((skill) => {
-                  const Icon = skill.icon;
-                  const isSelected = selectedSkill?.id === skill.id;
-                  return (
-                    <button
-                      key={skill.id}
-                      type="button"
-                      className={`skill-item-pill ${isSelected ? 'is-selected' : ''}`}
-                      onClick={() => setSelectedSkill(skill)}
-                      onMouseEnter={() => setSelectedSkill(skill)}
-                      title={`${skill.name} (${skill.level})`}
-                    >
-                      <div
-                        className="skill-item-pill__icon"
-                        style={{ '--brand-color': skill.color }}
-                      >
-                        <Icon size={22} />
-                      </div>
-                      <span className="skill-item-pill__name">{skill.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Selected Skill Spotlight Card / Details Drawer */}
-        {selectedSkill && (
-          <div className="skill-spotlight-bar" role="status" aria-live="polite">
-            <div className="skill-spotlight-bar__left">
-              <div
-                className="skill-spotlight-bar__icon-wrapper"
-                style={{ '--spotlight-color': selectedSkill.color }}
-              >
-                <selectedSkill.icon size={26} />
-              </div>
-              <div className="skill-spotlight-bar__meta">
-                <div className="skill-spotlight-bar__title-row">
-                  <h4 className="skill-spotlight-bar__name">{selectedSkill.name}</h4>
-                  <span className="skill-spotlight-bar__level">{selectedSkill.level}</span>
-                  <span className="skill-spotlight-bar__cat-badge">
-                    {selectedSkill.category.toUpperCase()}
-                  </span>
-                </div>
-                <p className="skill-spotlight-bar__desc">{selectedSkill.desc}</p>
-              </div>
-            </div>
-
-            {selectedSkill.projects && selectedSkill.projects.length > 0 && (
-              <div className="skill-spotlight-bar__right">
-                <span className="skill-spotlight-bar__projects-label">Applied in Projects:</span>
-                <div className="skill-spotlight-bar__projects-pills">
-                  {selectedSkill.projects.map((proj) => (
-                    <span key={proj} className="skill-spotlight-bar__project-pill">
-                      {proj}
-                    </span>
-                  ))}
-                </div>
+                {selectedSkill.projects && selectedSkill.projects.length > 0 && (
+                  <div className="skill-spotlight-bar__right">
+                    <span className="skill-spotlight-bar__projects-label">Applied in Projects:</span>
+                    <div className="skill-spotlight-bar__projects-pills">
+                      {selectedSkill.projects.map((proj) => (
+                        <span key={proj} className="skill-spotlight-bar__project-pill">
+                          {proj}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
-          </div>
-        )}
           </div>
         </div>
 
@@ -407,34 +560,6 @@ export default function SkillsSection() {
               })}
             </div>
 
-            {/* Integrated Code Terminal & Laptop Display Visual */}
-            <div className="toolkit-laptop-display" aria-hidden="true">
-              <div className="toolkit-laptop-screen">
-                <div className="laptop-screen-header">
-                  <span className="laptop-dot laptop-dot--red" />
-                  <span className="laptop-dot laptop-dot--yellow" />
-                  <span className="laptop-dot laptop-dot--green" />
-                  <span className="laptop-screen-title">terminal — youssef@dev: ~/portfolio</span>
-                </div>
-                <div className="laptop-screen-body">
-                  <p className="laptop-code-line">
-                    <span className="laptop-code-prompt">&gt;</span> git status
-                  </p>
-                  <p className="laptop-code-output">On branch main. Ready to ship to production.</p>
-                  <p className="laptop-code-line">
-                    <span className="laptop-code-prompt">&gt;</span> docker compose up -d
-                  </p>
-                  <p className="laptop-code-success">
-                    ✔ Container api-cluster [Running on port 5000]
-                  </p>
-                  <p className="laptop-code-success">✔ MongoDB Replica [Health: OK]</p>
-                  <div className="laptop-screen-brackets">
-                    <span>&lt; / &gt;</span>
-                  </div>
-                </div>
-              </div>
-              <div className="toolkit-laptop-base" />
-            </div>
           </div>
         </div>
       </div>

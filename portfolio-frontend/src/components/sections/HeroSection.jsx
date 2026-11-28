@@ -79,7 +79,7 @@ export default function HeroSection() {
           {/* Mid-Left Supporting Copy */}
           <div className="hero-editorial__statement">
             <p>
-              I DESIGN USER-CENTERED DIGITAL EXPERIENCES THAT ARE SIMPLE SMART AND IMPACTFUL
+              BUILDING MODERN FULL-STACK WEB EXPERIENCES THAT ARE FAST, SCALABLE, AND IMPACTFUL
             </p>
           </div>
 
