@@ -7,11 +7,14 @@ import dbStackImg from '../../assets/logos/DB.png';
 import './SkillsSection.css';
 
 const BASE_COMPOSITION_WIDTH = 820;
+const BASE_TOOLKIT_WIDTH = 960;
 
 export default function SkillsSection() {
   const sectionRef = useRef(null);
   const compositionViewportRef = useRef(null);
   const compositionCanvasRef = useRef(null);
+  const toolkitViewportRef = useRef(null);
+  const toolkitCanvasRef = useRef(null);
   const ecosystemGridRef = useRef(null);
   const stackImgRef = useRef(null);
   const frontendCardRef = useRef(null);
@@ -23,6 +26,8 @@ export default function SkillsSection() {
   const [hoveredCard, setHoveredCard] = useState(null);
   const [compositionScale, setCompositionScale] = useState(1);
   const [scaledHeight, setScaledHeight] = useState(null);
+  const [toolkitScale, setToolkitScale] = useState(1);
+  const [toolkitScaledHeight, setToolkitScaledHeight] = useState(null);
   const [connectorLayout, setConnectorLayout] = useState(null);
 
   // Compute exact SVG connection coordinates from each 3D layer to its corresponding card
@@ -140,6 +145,54 @@ export default function SkillsSection() {
     const rafId = window.requestAnimationFrame(updateCompositionScale);
     return () => window.cancelAnimationFrame(rafId);
   }, [selectedSkill, updateCompositionScale]);
+
+  // Measure available width & canvas height to scale the 4-card toolkit workflow proportionally below 960px
+  const updateToolkitScale = useCallback(() => {
+    const viewportEl = toolkitViewportRef.current;
+    const canvasEl = toolkitCanvasRef.current;
+    if (!viewportEl || !canvasEl) return;
+
+    const availableWidth = viewportEl.clientWidth;
+    if (availableWidth <= 0) return;
+
+    if (availableWidth < BASE_TOOLKIT_WIDTH) {
+      const nextScale = availableWidth / BASE_TOOLKIT_WIDTH;
+      const canvasHeight = canvasEl.offsetHeight;
+      setToolkitScale(nextScale);
+      setToolkitScaledHeight(Math.ceil(canvasHeight * nextScale));
+    } else {
+      setToolkitScale(1);
+      setToolkitScaledHeight(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    const viewportEl = toolkitViewportRef.current;
+    const canvasEl = toolkitCanvasRef.current;
+    if (!viewportEl || !canvasEl) return;
+
+    let rafId = window.requestAnimationFrame(updateToolkitScale);
+
+    const handleResize = () => {
+      window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(updateToolkitScale);
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    let resizeObserver;
+    if (window.ResizeObserver) {
+      resizeObserver = new ResizeObserver(handleResize);
+      resizeObserver.observe(viewportEl);
+      resizeObserver.observe(canvasEl);
+    }
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', handleResize);
+      if (resizeObserver) resizeObserver.disconnect();
+    };
+  }, [updateToolkitScale]);
 
   // Intersection Observer for scroll entrance
   useEffect(() => {
@@ -492,69 +545,88 @@ export default function SkillsSection() {
             </p>
           </div>
 
-          {/* 4 Connected Cards Pipeline + Laptop Perspective Display */}
-          <div className="toolkit-workflow-container">
-            <div className="toolkit-cards-flow">
-              {developerToolkit.map((step, index) => {
-                const StepIcon = step.icon;
-                const isLast = index === developerToolkit.length - 1;
+          {/* Proportionally Scaled 4-Card Staggered Pipeline (Preserves Desktop Row on Mobile/Tablet) */}
+          <div
+            className="toolkit-composition-viewport"
+            ref={toolkitViewportRef}
+            style={toolkitScaledHeight !== null ? { height: `${toolkitScaledHeight}px` } : undefined}
+          >
+            <div
+              className={`toolkit-composition-canvas ${toolkitScale < 1 ? 'is-scaled' : ''}`}
+              ref={toolkitCanvasRef}
+              style={
+                toolkitScale < 1
+                  ? {
+                      width: `${BASE_TOOLKIT_WIDTH}px`,
+                      transform: `scale(${toolkitScale})`,
+                      transformOrigin: 'top left',
+                    }
+                  : undefined
+              }
+            >
+              <div className="toolkit-workflow-container">
+                <div className="toolkit-cards-flow">
+                  {developerToolkit.map((step, index) => {
+                    const StepIcon = step.icon;
+                    const isLast = index === developerToolkit.length - 1;
 
-                return (
-                  <div key={step.id} className="toolkit-step-item">
-                    <div className="toolkit-card" style={{ '--step-accent': step.accent }}>
-                      <div className="toolkit-card__top">
-                        <div className="toolkit-card__icon-box">
-                          <StepIcon size={20} />
+                    return (
+                      <div key={step.id} className="toolkit-step-item">
+                        <div className="toolkit-card" style={{ '--step-accent': step.accent }}>
+                          <div className="toolkit-card__top">
+                            <div className="toolkit-card__icon-box">
+                              <StepIcon size={20} />
+                            </div>
+                          </div>
+
+                          <h4 className="toolkit-card__title">{step.title}</h4>
+                          <p className="toolkit-card__subtitle">{step.subtitle}</p>
+
+                          <div className="toolkit-card__tools-list">
+                            {step.tools.map((tool) => {
+                              const ToolIcon = tool.icon;
+                              return (
+                                <span key={tool.name} className="toolkit-tool-tag">
+                                  <ToolIcon size={14} style={{ color: tool.color }} />
+                                  <span>{tool.name}</span>
+                                </span>
+                              );
+                            })}
+                          </div>
+
+                          <p className="toolkit-card__desc">{step.desc}</p>
                         </div>
+
+                        {/* Animated Golden Multi-Chevron Arrows Between Workflow Steps */}
+                        {!isLast && (
+                          <div className="toolkit-flow-connector" aria-hidden="true">
+                            <svg
+                              className="golden-more-arrows"
+                              viewBox="0 0 66 76"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                            >
+                              <polygon
+                                className="golden-arrow golden-arrow-top"
+                                points="27.9,37.6 1.3,1.8 0,3.3 25.3,37.6 0,71.9 1.3,73.7"
+                              />
+                              <polygon
+                                className="golden-arrow golden-arrow-middle"
+                                points="45.8,37.6 18.7,0.8 16.4,4.4 41.2,37.6 16.4,71.2 18.7,74.5"
+                              />
+                              <polygon
+                                className="golden-arrow golden-arrow-bottom"
+                                points="64,37.6 36.1,0 32.8,5.1 56.8,37.6 32.8,70.4 36.1,75.5"
+                              />
+                            </svg>
+                          </div>
+                        )}
                       </div>
-
-                      <h4 className="toolkit-card__title">{step.title}</h4>
-                      <p className="toolkit-card__subtitle">{step.subtitle}</p>
-
-                      <div className="toolkit-card__tools-list">
-                        {step.tools.map((tool) => {
-                          const ToolIcon = tool.icon;
-                          return (
-                            <span key={tool.name} className="toolkit-tool-tag">
-                              <ToolIcon size={14} style={{ color: tool.color }} />
-                              <span>{tool.name}</span>
-                            </span>
-                          );
-                        })}
-                      </div>
-
-                      <p className="toolkit-card__desc">{step.desc}</p>
-                    </div>
-
-                    {/* Animated Golden Multi-Chevron Arrows Between Workflow Steps */}
-                    {!isLast && (
-                      <div className="toolkit-flow-connector" aria-hidden="true">
-                        <svg
-                          className="golden-more-arrows"
-                          viewBox="0 0 66 76"
-                          fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <polygon
-                            className="golden-arrow golden-arrow-top"
-                            points="27.9,37.6 1.3,1.8 0,3.3 25.3,37.6 0,71.9 1.3,73.7"
-                          />
-                          <polygon
-                            className="golden-arrow golden-arrow-middle"
-                            points="45.8,37.6 18.7,0.8 16.4,4.4 41.2,37.6 16.4,71.2 18.7,74.5"
-                          />
-                          <polygon
-                            className="golden-arrow golden-arrow-bottom"
-                            points="64,37.6 36.1,0 32.8,5.1 56.8,37.6 32.8,70.4 36.1,75.5"
-                          />
-                        </svg>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-
           </div>
         </div>
       </div>

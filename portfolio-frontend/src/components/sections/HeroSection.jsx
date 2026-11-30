@@ -206,6 +206,11 @@ export default function HeroSection() {
               <span>3</span>
             </div>
           </div>
+
+          {/* Supporting Statement */}
+          <p className="hero-mobile-statement">
+            BUILDING MODERN FULL-STACK WEB EXPERIENCES THAT ARE FAST, SCALABLE, AND IMPACTFUL
+          </p>
         </div>
       </div>
     </section>

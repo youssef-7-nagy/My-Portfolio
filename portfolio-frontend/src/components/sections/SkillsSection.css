@@ -802,6 +802,57 @@
   color: var(--text-muted);
 }
 
+/* Proportional Desktop Scaling Wrapper for Developer Toolkit (< 960px) */
+.toolkit-composition-viewport {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.toolkit-composition-canvas {
+  width: 100%;
+}
+
+.toolkit-composition-canvas.is-scaled {
+  will-change: transform;
+}
+
+.toolkit-composition-canvas.is-scaled .toolkit-workflow-container {
+  margin-bottom: 0;
+  padding: 6px 4px 14px;
+}
+
+.toolkit-composition-canvas.is-scaled .toolkit-card {
+  padding: 1.15rem 0.95rem;
+}
+
+.toolkit-composition-canvas.is-scaled .toolkit-card__title {
+  font-size: 1.08rem;
+}
+
+.toolkit-composition-canvas.is-scaled .toolkit-card__subtitle {
+  font-size: 0.78rem;
+}
+
+.toolkit-composition-canvas.is-scaled .toolkit-tool-tag {
+  font-size: 0.74rem;
+  padding: 4px 7px;
+}
+
+.toolkit-composition-canvas.is-scaled .toolkit-card__desc {
+  font-size: 0.8rem;
+}
+
+.toolkit-composition-canvas.is-scaled .toolkit-flow-connector {
+  width: 24px;
+  margin: 0 3px;
+}
+
+.toolkit-composition-canvas.is-scaled .golden-more-arrows {
+  width: 20px;
+  height: 24px;
+}
+
 /* Workflow Container: Centered 4-Card Staggered Pipeline */
 .toolkit-workflow-container {
   display: flex;
@@ -1082,12 +1133,6 @@
   .skill-card__items-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
-
-  .toolkit-workflow-container {
-    flex-direction: column;
-    align-items: center;
-    gap: 1.75rem;
-  }
 }
 
 /* Tablets (768px - 1023px) */
@@ -1103,39 +1148,6 @@
 
   .skill-card__items-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  .toolkit-cards-flow {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.15rem 0.65rem;
-    align-items: start;
-  }
-
-  .toolkit-step-item {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    height: auto;
-  }
-
-  .toolkit-step-item:nth-child(even) {
-    flex-direction: column;
-  }
-
-  .toolkit-step-item:nth-child(even) .toolkit-flow-connector {
-    display: none;
-  }
-
-  .toolkit-flow-connector {
-    display: flex;
-    width: 18px;
-    margin: 0 0 0 6px;
-  }
-
-  .golden-more-arrows {
-    width: 16px;
-    height: 18px;
   }
 }
 
@@ -1177,84 +1189,6 @@
     text-align: center;
     max-width: 95%;
     margin-inline: auto;
-  }
-
-  .toolkit-workflow-container {
-    margin-bottom: 1.25rem;
-  }
-
-  .toolkit-cards-flow {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem 0.35rem;
-    align-items: start;
-  }
-
-  .toolkit-card {
-    padding: 0.78rem 0.65rem;
-    border-radius: var(--radius-md);
-  }
-
-  .toolkit-card__top {
-    margin-bottom: 0.5rem;
-  }
-
-  .toolkit-card__icon-box {
-    width: 30px;
-    height: 30px;
-    border-radius: var(--radius-sm);
-  }
-
-  .toolkit-card__icon-box svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  .toolkit-card__number {
-    font-size: 0.72rem;
-  }
-
-  .toolkit-card__title {
-    font-size: clamp(0.82rem, 3.2vw, 0.94rem);
-    line-height: 1.2;
-    margin-bottom: 2px;
-  }
-
-  .toolkit-card__subtitle {
-    font-size: clamp(0.65rem, 2.5vw, 0.72rem);
-    line-height: 1.3;
-    margin-bottom: 0.55rem;
-  }
-
-  .toolkit-card__tools-list {
-    gap: 4px;
-    margin-bottom: 0.55rem;
-  }
-
-  .toolkit-tool-tag {
-    padding: 3px 5px;
-    gap: 3px;
-    font-size: clamp(0.6rem, 2.3vw, 0.68rem);
-  }
-
-  .toolkit-tool-tag svg {
-    width: 11px;
-    height: 11px;
-  }
-
-  .toolkit-card__desc {
-    font-size: clamp(0.66rem, 2.5vw, 0.74rem);
-    line-height: 1.38;
-    margin-top: 0;
-  }
-
-  .toolkit-flow-connector {
-    width: 13px;
-    margin: 0 0 0 3px;
-  }
-
-  .golden-more-arrows {
-    width: 12px;
-    height: 14px;
   }
 
   .toolkit-banner-pill {
