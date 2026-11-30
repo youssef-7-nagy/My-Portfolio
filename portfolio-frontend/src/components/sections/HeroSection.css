@@ -566,18 +566,17 @@
 
 /* ==========================================================================
    7. Dedicated Mobile & Small Tablet Poster Composition (max-width: 768px)
-   Recreates the clean, balanced poster-style layout inspired by the reference:
+   Full-screen unified orange mobile hero experience:
    1. Subdued architectural grid backdrop
    2. Tagline (FRONTEND DEVELOPER • MERN STACK • PROBLEM SOLVER)
-   3. Centered cutout portrait anchored with flanking headline (HEY, / I'M)
-   4. Massive bold name (YOUSSEF) across the chest
+   3. Centered cutout portrait centerpiece
+   4. Massive bold name (YOUSSEF) anchored over the lower portrait
    5. Tech stack bar (React | Node | Express | TS | JS | HTML5 | CSS3)
-   6. Green action pill CTA (LET'S CONNECT →)
-   7. LinkedIn profile link
    ========================================================================== */
 @media (max-width: 768px) {
   .hero-editorial {
-    min-height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
     height: auto;
     overflow-x: hidden;
     overflow-y: visible;
@@ -603,13 +602,15 @@
 
   .hero-mobile-composition {
     display: flex !important;
+    flex: 1 0 auto;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: space-between;
     width: 100%;
     max-width: 480px;
     margin: 0 auto;
-    padding: calc(72px + env(safe-area-inset-top, 0px)) 16px clamp(20px, 3vh, 32px) 16px;
+    padding: calc(74px + env(safe-area-inset-top, 0px)) clamp(12px, 4vw, 20px) calc(28px + env(safe-area-inset-bottom, 0px));
+    gap: clamp(14px, 2.5svh, 24px);
     position: relative;
     z-index: 3;
     text-align: center;
@@ -624,13 +625,14 @@
     flex-wrap: wrap;
     gap: clamp(4px, 1.5vw, 8px);
     font-family: var(--font-body);
-    font-size: clamp(0.64rem, 2.3vw, 0.78rem);
+    font-size: clamp(0.62rem, 2.3vw, 0.78rem);
     font-weight: 700;
-    color: rgba(255, 255, 255, 0.92);
+    color: rgba(255, 255, 255, 0.94);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     text-align: center;
-    margin-bottom: clamp(6px, 1.2vh, 12px);
+    margin-top: clamp(4px, 1svh, 12px);
+    margin-bottom: 0;
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
   }
 
@@ -644,51 +646,20 @@
   .hero-mobile-anchor {
     position: relative;
     width: 100%;
+    flex: 1 0 auto;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     margin-top: 0;
+    padding-bottom: clamp(4px, 1.5svh, 14px);
   }
 
-  /* 3. Flanking Headline Words (HEY, / I'M) around head */
-  .hero-mobile-flank {
-    position: absolute;
-    top: clamp(6px, 1.5vh, 18px);
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: 0 clamp(4px, 2vw, 12px);
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .hero-mobile-word {
-    font-family: var(--font-heading, -apple-system, sans-serif);
-    font-size: clamp(2.8rem, 13vw, 4.8rem);
-    font-weight: 900;
-    color: #FFFFFF;
-    line-height: 0.88;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
-    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
-    user-select: none;
-  }
-
-  .hero-mobile-word--left {
-    text-align: left;
-  }
-
-  .hero-mobile-word--right {
-    text-align: right;
-  }
-
-  /* 4. Cutout Portrait Anchor (Bigger & Broad like reference) */
+  /* 3. Cutout Portrait Anchor (Main Centerpiece) */
   .hero-mobile-portrait-wrapper {
     position: relative;
     width: 100%;
-    max-width: clamp(280px, 86vw, 420px);
+    max-width: clamp(250px, 84vw, 410px);
     display: flex;
     justify-content: center;
     align-items: flex-end;
@@ -699,23 +670,23 @@
   .hero-mobile-portrait-img {
     width: 100%;
     height: auto;
-    max-height: clamp(320px, 52vh, 480px);
+    max-height: clamp(280px, 50svh, 470px);
     object-fit: contain;
     object-position: bottom center;
     display: block;
-    filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.45));
+    filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.45));
   }
 
-  /* 5. Large Bold Name Across Chest */
+  /* 4. Large Bold Name Across Lower Portrait */
   .hero-mobile-name {
     font-family: var(--font-heading, -apple-system, sans-serif);
-    font-size: clamp(3.6rem, 17vw, 6.2rem);
+    font-size: clamp(3.3rem, 16.5vw, 5.8rem);
     font-weight: 900;
     color: #FFFFFF;
     text-transform: uppercase;
     letter-spacing: -0.03em;
     line-height: 0.85;
-    margin: clamp(-68px, -10vh, -48px) 0 0 0;
+    margin: clamp(-66px, -11vw, -38px) 0 0 0;
     padding: 0;
     text-align: center;
     z-index: 4;
@@ -724,14 +695,14 @@
     user-select: none;
   }
 
-  /* 6. Tech Stack Badges Horizontal Row */
+  /* 5. Tech Stack Badges Horizontal Row */
   .hero-mobile-tech-bar {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: clamp(6px, 1.8vw, 10px);
-    margin-top: clamp(12px, 2vh, 18px);
-    padding: 6px clamp(12px, 2.8vw, 18px);
+    gap: clamp(5px, 1.6vw, 10px);
+    margin-top: clamp(14px, 2.4svh, 22px);
+    padding: 6px clamp(10px, 2.8vw, 18px);
     background: rgba(0, 0, 0, 0.32);
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 9999px;
@@ -739,7 +710,8 @@
     -webkit-backdrop-filter: blur(10px);
     z-index: 4;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
-    margin-bottom: clamp(12px, 2vh, 20px);
+    margin-bottom: 0;
+    max-width: 100%;
   }
 
   .tech-divider {

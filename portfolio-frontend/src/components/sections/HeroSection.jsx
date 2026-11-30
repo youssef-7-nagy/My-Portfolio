@@ -156,12 +156,6 @@ export default function HeroSection() {
 
         {/* Visual Anchor Stage */}
         <div className="hero-mobile-anchor">
-          {/* Head-Level Side Words Flanking the Head */}
-          <div className="hero-mobile-flank" aria-hidden="true">
-            <span className="hero-mobile-word hero-mobile-word--left">HEY,</span>
-            <span className="hero-mobile-word hero-mobile-word--right">I&rsquo;M</span>
-          </div>
-
           {/* Central Portrait Cutout Anchor */}
           <div className="hero-mobile-portrait-wrapper">
             <img

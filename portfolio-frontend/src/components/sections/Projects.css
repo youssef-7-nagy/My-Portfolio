@@ -1039,12 +1039,84 @@
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: clamp(10px, 2.5vw, 36px);
+  gap: clamp(12px, 2vh, 20px);
+  padding: clamp(12px, 2.5vw, 32px);
   overflow-y: auto;
   overflow-x: hidden;
   animation: modalBackdropFadeIn 0.3s ease forwards;
+}
+
+/* Discreet Floating Controls Outside the Laptop Frame */
+.modal-floating-controls {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 9999px;
+  background: rgba(18, 22, 29, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.modal-floating-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.modal-floating-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+}
+
+.modal-floating-btn--primary {
+  background: var(--color-ocean-teal);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+
+.modal-floating-btn--primary:hover {
+  background: var(--color-deep-steel-blue);
+}
+
+.modal-floating-btn--close {
+  padding: 6px 8px;
+}
+
+/* Enlarged Original MacBook Hardware Container */
+.modal-laptop-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: min(94vw, 1120px, calc((100svh - 130px) * 1.82));
+  margin: 0 auto;
+  animation: macbookModalScaleUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.modal-laptop-shell .project-laptop-wrapper--expanded {
+  width: 100%;
+  max-width: 100%;
+}
+
+.modal-laptop-shell .laptop {
+  max-width: 100%;
 }
 
 @keyframes modalBackdropFadeIn {
@@ -1752,12 +1824,40 @@
     line-height: 1.58;
   }
 
+  .project-actions-row {
+    flex-wrap: nowrap;
+    gap: clamp(4px, 1.5vw, 8px);
+  }
+
+  .project-action-btn {
+    padding: 6px clamp(8px, 2.5vw, 12px);
+    font-size: clamp(0.7rem, 2.8vw, 0.78rem);
+    gap: 4px;
+    white-space: nowrap;
+  }
+
   .project-action-btn--expand {
     margin-left: 0;
   }
 
   .btn-label-desktop {
     display: none;
+  }
+
+  /* Mobile-only laptop mockup refinement:
+     Remove the thick black bottom chin/support under the screen and the
+     left/right rubber feet under the keyboard, keeping the screen & chassis intact */
+  .laptop .screen::after,
+  .laptop .keyboard::before {
+    display: none;
+  }
+
+  .macbook-screen-viewport {
+    bottom: max(5px, 1.613cqi);
+  }
+
+  .laptop .keyboard {
+    margin-top: min(-3px, -1cqi);
   }
 
   /* =======================================================

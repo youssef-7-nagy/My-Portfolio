@@ -32,9 +32,11 @@
    ========================================================================== */
 .about-stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(6px, 1.5vw, 1.5rem);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 2.2vw, 2rem);
   width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
 }
 
 .about-stat-card {
@@ -44,7 +46,8 @@
   align-items: center;
   justify-content: flex-start;
   text-align: center;
-  padding: clamp(1.1rem, 2.4vw, 2.5rem) clamp(0.35rem, 1.4vw, 1.6rem);
+  padding: clamp(2rem, 4.2vw, 3.8rem) clamp(0.75rem, 2vw, 1.8rem);
+  min-height: clamp(340px, 38vw, 460px);
   background: var(--bg-card);
   border: clamp(1.5px, 0.35vw, 3px) solid var(--card-accent, #DC5F31);
   border-radius: clamp(16px, 3.5vw, 45px);
@@ -571,7 +574,7 @@
    ========================================================================== */
 @media (max-width: 1024px) {
   .about-stats-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: clamp(8px, 1.4vw, 12px);
   }
 
@@ -588,13 +591,14 @@
   }
 
   .about-stats-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: clamp(4px, 1.2vw, 8px);
   }
 
   .about-stat-card {
-    padding: clamp(8px, 1.8vw, 14px) clamp(2px, 0.8vw, 6px);
-    border-radius: clamp(14px, 3.5vw, 24px);
+    padding: clamp(14px, 3.2vw, 22px) clamp(5px, 1.5vw, 10px);
+    min-height: 0;
+    border-radius: clamp(14px, 3.8vw, 24px);
     border-width: clamp(1.5px, 0.4vw, 2px);
   }
 }
@@ -602,7 +606,7 @@
 @media (max-width: 640px) {
   /* Guaranteed 4-column row: NEVER stack into a single column */
   .about-stats-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 
   .about-bio-card,

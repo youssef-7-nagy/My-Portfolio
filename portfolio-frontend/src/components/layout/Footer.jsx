@@ -1,18 +1,49 @@
-import { navLinks, developer, socialLinks } from '../../data/portfolioData';
-import { FaGithub, FaLinkedinIn, FaEnvelope, FaHeart } from 'react-icons/fa';
-import { FaXTwitter } from 'react-icons/fa6';
-import { HiCodeBracket, HiArrowUp } from 'react-icons/hi2';
+import { usePortfolio } from '../../context/PortfolioContext';
+import { developer, socialLinks } from '../../data/portfolioData';
+import {
+  FaGithub,
+  FaLinkedinIn,
+  FaWhatsapp,
+  FaInstagram,
+  FaFacebookF
+} from 'react-icons/fa';
+import { ArrowUp, Mail } from 'lucide-react';
+import yLogoBlack from '../../assets/logos/y.png';
+import yLogoWhite from '../../assets/logos/y-white.png';
 import './Footer.css';
 
-const iconMap = {
+const FOOTER_NAV_LINKS = [
+  { id: 'home', label: 'Home', href: '#home' },
+  { id: 'about', label: 'About', href: '#about' },
+  { id: 'skills', label: 'Technical Expertise', href: '#skills' },
+  { id: 'projects', label: 'Projects', href: '#projects' },
+  { id: 'contact', label: 'Contact', href: '#contact' }
+];
+
+const SOCIAL_ICON_MAP = {
   FaGithub: FaGithub,
   FaLinkedin: FaLinkedinIn,
-  FaTwitter: FaXTwitter,
-  FaEnvelope: FaEnvelope,
+  FaWhatsapp: FaWhatsapp,
+  FaInstagram: FaInstagram,
+  FaFacebook: FaFacebookF
 };
 
 export default function Footer() {
+  const { theme, navigateToSection } = usePortfolio();
   const currentYear = new Date().getFullYear();
+  const currentLogo = theme === 'dark' ? yLogoWhite : yLogoBlack;
+
+  const handleNavClick = (e, link) => {
+    e.preventDefault();
+    if (navigateToSection) {
+      navigateToSection(link.id, link.href);
+    } else {
+      const target = document.querySelector(link.href);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -20,79 +51,115 @@ export default function Footer() {
 
   return (
     <footer className="footer" id="footer">
-      {/* Gradient divider */}
-      <div className="footer__divider" />
+      <div className="container footer__inner">
+        <div className="footer__grid">
+          {/* LEFT – Personal Branding */}
+          <div className="footer__brand-col">
+            <a
+              href="#home"
+              className="footer__brand"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToTop();
+              }}
+              aria-label="Back to top — youssef.dev"
+            >
+              <img
+                src={currentLogo}
+                alt={`${developer.firstName} ${developer.lastName} Logo`}
+                width="36"
+                height="26"
+                className="footer__logo-img"
+              />
+              <span className="footer__brand-text">
+                youssef<span className="footer__brand-dot">.dev</span>
+              </span>
+            </a>
 
-      <div className="container footer__grid">
-        {/* Column 1 – Brand & Bio */}
-        <div className="footer__brand-col">
-          <a href="#home" className="footer__brand" onClick={(e) => { e.preventDefault(); scrollToTop(); }}>
-            <span className="footer__brand-icon">
-              <HiCodeBracket size={20} />
-            </span>
-            <span className="footer__brand-name">
-              {developer.firstName}<span className="gradient-text">.dev</span>
-            </span>
-          </a>
-          <p className="footer__bio">{developer.tagline}</p>
+            <p className="footer__description">
+              Building digital experiences with clean code, thoughtful design, and scalable architecture.
+            </p>
 
-          {/* Status Badge */}
-          <div className="footer__status">
-            <span className="footer__status-dot" />
-            <span>{developer.status}</span>
+            <div className="footer__availability">
+              <span className="footer__availability-dot" aria-hidden="true" />
+              <span>Available for new opportunities</span>
+            </div>
+          </div>
+
+          {/* CENTER – Navigation */}
+          <nav className="footer__nav-col" aria-label="Footer navigation">
+            <h3 className="footer__heading">Navigation</h3>
+            <ul className="footer__nav-list">
+              {FOOTER_NAV_LINKS.map((link) => (
+                <li key={link.id}>
+                  <a
+                    href={link.href}
+                    className="footer__nav-link"
+                    onClick={(e) => handleNavClick(e, link)}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* RIGHT – Let's Connect */}
+          <div className="footer__connect-col">
+            <h3 className="footer__heading">Let&rsquo;s Connect</h3>
+
+            <div className="footer__socials">
+              {socialLinks.map((social) => {
+                const Icon = SOCIAL_ICON_MAP[social.icon];
+                if (!Icon) return null;
+                return (
+                  <a
+                    key={social.id}
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="footer__social-link"
+                    aria-label={social.label}
+                    title={social.label}
+                  >
+                    <Icon size={16} />
+                  </a>
+                );
+              })}
+            </div>
+
+            <a
+              href={`mailto:${developer.email}`}
+              className="footer__email-link"
+            >
+              <Mail size={14} aria-hidden="true" />
+              <span>{developer.email}</span>
+            </a>
           </div>
         </div>
 
-        {/* Column 2 – Quick Links */}
-        <div className="footer__links-col">
-          <h4 className="footer__heading">Quick Links</h4>
-          <ul className="footer__link-list">
-            {navLinks.map((link) => (
-              <li key={link.id}>
-                <a href={link.href} className="footer__link">
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Column 3 – Connect */}
-        <div className="footer__social-col">
-          <h4 className="footer__heading">Connect</h4>
-          <div className="footer__socials">
-            {socialLinks.map((social) => {
-              const Icon = iconMap[social.icon] || FaGithub;
-              return (
-                <a
-                  key={social.id}
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="footer__social-btn"
-                  aria-label={social.label}
-                  title={social.label}
-                >
-                  <Icon size={18} />
-                </a>
-              );
-            })}
+        {/* Bottom Copyright Bar */}
+        <div className="footer__bottom">
+          <div className="footer__legal">
+            <p className="footer__copyright">
+              &copy; {currentYear} {developer.firstName} {developer.lastName}. All rights reserved.
+            </p>
+            <span className="footer__legal-sep" aria-hidden="true">&middot;</span>
+            <p className="footer__crafted">
+              Built with passion &amp; MERN Stack
+            </p>
           </div>
-          <p className="footer__email">{developer.email}</p>
+
+          <button
+            type="button"
+            className="footer__top-btn"
+            onClick={scrollToTop}
+            aria-label="Back to top"
+          >
+            <span>Back to top</span>
+            <ArrowUp size={14} aria-hidden="true" />
+          </button>
         </div>
-      </div>
-
-      {/* Bottom bar */}
-      <div className="footer__bottom container">
-        <p className="footer__copyright">
-          &copy; {currentYear} {developer.firstName} {developer.lastName}. Built with
-          <FaHeart size={14} className="footer__heart" />
-          & MERN Stack
-        </p>
-
-        <button className="footer__scroll-top" onClick={scrollToTop} aria-label="Scroll to top">
-          <HiArrowUp size={18} />
-        </button>
       </div>
     </footer>
   );

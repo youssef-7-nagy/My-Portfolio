@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Code } from 'lucide-react';
 import {
   technicalExpertise,
   developerToolkit
@@ -59,19 +58,19 @@ export default function SkillsSection() {
 
     // 1. Frontend: Top 3D layer (left edge) -> Frontend Development card (right edge)
     const feStart = { x: s.left + s.width * 0.16, y: s.top + s.height * 0.43 };
-    const feEnd = { x: fe.right + 5, y: fe.top + fe.height * 0.52 };
+    const feEnd = { x: fe.right + 13, y: fe.top + fe.height * 0.52 };
     const feDx = Math.max(24, feStart.x - feEnd.x);
     const fePath = `M ${feStart.x.toFixed(1)} ${feStart.y.toFixed(1)} C ${(feStart.x - feDx * 0.45).toFixed(1)} ${(feStart.y - 6).toFixed(1)}, ${(feEnd.x + feDx * 0.45).toFixed(1)} ${feEnd.y.toFixed(1)}, ${feEnd.x.toFixed(1)} ${feEnd.y.toFixed(1)}`;
 
     // 2. Backend: Middle 3D layer (right edge) -> Backend Development card (left edge)
     const beStart = { x: s.left + s.width * 0.84, y: s.top + s.height * 0.56 };
-    const beEnd = { x: be.left - 5, y: be.top + be.height * 0.5 };
+    const beEnd = { x: be.left - 13, y: be.top + be.height * 0.5 };
     const beDx = Math.max(24, beEnd.x - beStart.x);
     const bePath = `M ${beStart.x.toFixed(1)} ${beStart.y.toFixed(1)} C ${(beStart.x + beDx * 0.45).toFixed(1)} ${beStart.y.toFixed(1)}, ${(beEnd.x - beDx * 0.45).toFixed(1)} ${beEnd.y.toFixed(1)}, ${beEnd.x.toFixed(1)} ${beEnd.y.toFixed(1)}`;
 
     // 3. Database: Bottom 3D layer (left edge) -> Databases card (right edge)
     const dbStart = { x: s.left + s.width * 0.16, y: s.top + s.height * 0.71 };
-    const dbEnd = { x: db.right + 5, y: db.top + db.height * 0.5 };
+    const dbEnd = { x: db.right + 13, y: db.top + db.height * 0.5 };
     const dbDx = Math.max(24, dbStart.x - dbEnd.x);
     const dbPath = `M ${dbStart.x.toFixed(1)} ${dbStart.y.toFixed(1)} C ${(dbStart.x - dbDx * 0.45).toFixed(1)} ${(dbStart.y + 6).toFixed(1)}, ${(dbEnd.x + dbDx * 0.45).toFixed(1)} ${dbEnd.y.toFixed(1)}, ${dbEnd.x.toFixed(1)} ${dbEnd.y.toFixed(1)}`;
 
@@ -177,11 +176,6 @@ export default function SkillsSection() {
             PART 1: TECHNICAL EXPERTISE SECTION
             ==================================================================== */}
         <div className="skills-header">
-          <div className="skills-pill-badge">
-            <Code size={14} className="skills-pill-badge__icon" />
-            <span>Technical Skills</span>
-          </div>
-
           <h2 className="section-title skills-title">
             My Technical <span className="gradient-text">Expertise</span>
           </h2>
@@ -223,24 +217,26 @@ export default function SkillsSection() {
                     <marker
                       id="expertise-arrow-teal"
                       viewBox="0 0 10 10"
-                      refX="8"
+                      refX="0.5"
                       refY="5"
-                      markerWidth="6.5"
-                      markerHeight="6.5"
+                      markerWidth="10"
+                      markerHeight="10"
+                      markerUnits="userSpaceOnUse"
                       orient="auto"
                     >
-                      <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="var(--color-ocean-teal)" />
+                      <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--color-ocean-teal)" />
                     </marker>
                     <marker
                       id="expertise-arrow-yellow"
                       viewBox="0 0 10 10"
-                      refX="8"
+                      refX="0.5"
                       refY="5"
-                      markerWidth="7"
-                      markerHeight="7"
+                      markerWidth="11"
+                      markerHeight="11"
+                      markerUnits="userSpaceOnUse"
                       orient="auto"
                     >
-                      <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="var(--color-warm-yellow)" />
+                      <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--color-warm-yellow)" />
                     </marker>
                   </defs>
 
@@ -254,16 +250,16 @@ export default function SkillsSection() {
                         <path
                           d={conn.path}
                           className="expertise-conn-base"
-                        />
-                        <path
-                          id={`exp-path-${conn.id}`}
-                          d={conn.path}
-                          className="expertise-conn-flow"
                           markerEnd={
                             isHighlighted
                               ? 'url(#expertise-arrow-yellow)'
                               : 'url(#expertise-arrow-teal)'
                           }
+                        />
+                        <path
+                          id={`exp-path-${conn.id}`}
+                          d={conn.path}
+                          className="expertise-conn-flow"
                         />
                         <circle
                           cx={conn.start.x}
@@ -510,7 +506,6 @@ export default function SkillsSection() {
                         <div className="toolkit-card__icon-box">
                           <StepIcon size={20} />
                         </div>
-                        <span className="toolkit-card__number">{step.stepNumber}</span>
                       </div>
 
                       <h4 className="toolkit-card__title">{step.title}</h4>

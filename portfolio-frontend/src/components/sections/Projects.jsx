@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { projects } from '../../data/portfolioData';
-import { ExternalLink, Lock, RotateCw, X, Maximize2 } from 'lucide-react';
+import { ExternalLink, RotateCw, X, Maximize2 } from 'lucide-react';
 import { FaGithub } from 'react-icons/fa';
 import './Projects.css';
 
@@ -10,20 +10,22 @@ import './Projects.css';
  * embedding (single-pass 2D scaling, zero nested 3D/transform rasterization),
  * viewport-aware lazy mounting, and high-res fallback support for blocked hosts.
  */
-function MacBookDisplay({ project, index, onOpenModal }) {
+function MacBookDisplay({ project, index, onOpenModal, isExpanded = false, iframeKey = 0 }) {
   const [iframeLoaded, setIframeLoaded] = useState(false);
   const [iframeFailed, setIframeFailed] = useState(false);
-  const [shouldMountIframe, setShouldMountIframe] = useState(index === 0);
+  const [shouldMountIframe, setShouldMountIframe] = useState(index === 0 || isExpanded);
   const [iframeMetrics, setIframeMetrics] = useState({ scale: 0.3890625, height: 725 });
   const stageRef = useRef(null);
   const frameRef = useRef(null);
 
   const hasEmbed = Boolean(project.hasLiveEmbed && project.embedUrl);
+  const effectiveUrl = isExpanded ? (project.embedUrl || project.liveUrl) : project.embedUrl;
+  const canRenderIframe = isExpanded ? Boolean(effectiveUrl) : hasEmbed;
   const fallbackSrc = project.fallbackImage || project.image || null;
 
   // Lazy-mount offscreen iframes once near viewport; keep mounted to prevent scroll reloads
   useEffect(() => {
-    if (!hasEmbed || shouldMountIframe) return;
+    if (!canRenderIframe || shouldMountIframe) return;
     const el = stageRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
       setShouldMountIframe(true);
@@ -42,16 +44,16 @@ function MacBookDisplay({ project, index, onOpenModal }) {
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [hasEmbed, shouldMountIframe]);
+  }, [canRenderIframe, shouldMountIframe]);
 
   // Timeout guard if a host silently blocks embedding or fails to respond
   useEffect(() => {
-    if (!shouldMountIframe || !hasEmbed || iframeLoaded || iframeFailed) return;
+    if (!shouldMountIframe || !canRenderIframe || iframeLoaded || iframeFailed) return;
     const timer = setTimeout(() => {
       setIframeFailed(true);
     }, 15000);
     return () => clearTimeout(timer);
-  }, [shouldMountIframe, hasEmbed, iframeLoaded, iframeFailed]);
+  }, [shouldMountIframe, canRenderIframe, iframeLoaded, iframeFailed]);
 
   // Measure un-transformed screen frame and compute exact 1280px desktop scale
   useEffect(() => {
@@ -89,11 +91,11 @@ function MacBookDisplay({ project, index, onOpenModal }) {
     };
   }, []);
 
-  const showFallback = !hasEmbed || iframeFailed;
+  const showFallback = !canRenderIframe || iframeFailed;
 
   return (
     <div
-      className="project-laptop-wrapper"
+      className={`project-laptop-wrapper ${isExpanded ? 'project-laptop-wrapper--expanded' : ''}`}
       style={{
         '--project-accent': project.accent || 'var(--color-ocean-teal)'
       }}
@@ -112,9 +114,9 @@ function MacBookDisplay({ project, index, onOpenModal }) {
                 <div
                   ref={frameRef}
                   className="macbook-screen-frame"
-                  onClick={() => hasEmbed && onOpenModal(project)}
-                  style={{ cursor: hasEmbed ? 'pointer' : 'default' }}
-                  title={hasEmbed ? 'Click to open interactive preview' : project.title}
+                  onClick={() => !isExpanded && hasEmbed && onOpenModal(project)}
+                  style={{ cursor: !isExpanded && hasEmbed ? 'pointer' : 'default' }}
+                  title={!isExpanded && hasEmbed ? 'Click to open interactive preview' : project.title}
                 >
                   {/* High-Resolution Fallback Screenshot / Blocked Host View */}
                   {showFallback && (
@@ -149,7 +151,7 @@ function MacBookDisplay({ project, index, onOpenModal }) {
                   )}
 
                   {/* Loading indicator while iframe is loading */}
-                  {hasEmbed && !iframeLoaded && !iframeFailed && (
+                  {canRenderIframe && !iframeLoaded && !iframeFailed && (
                     <div className="macbook-screen-loading">
                       {fallbackSrc && (
                         <img
@@ -167,16 +169,17 @@ function MacBookDisplay({ project, index, onOpenModal }) {
                   )}
 
                   {/* Live Injected Iframe (Mounted when near viewport, kept alive) */}
-                  {hasEmbed && shouldMountIframe && !iframeFailed && (
+                  {canRenderIframe && shouldMountIframe && !iframeFailed && (
                     <iframe
-                      src={project.embedUrl}
+                      key={iframeKey}
+                      src={effectiveUrl}
                       title={`${project.title} Live Preview`}
-                      className={`macbook-live-iframe ${iframeLoaded ? 'macbook-live-iframe--loaded' : 'macbook-live-iframe--loading'}`}
-                      loading={index === 0 ? 'eager' : 'lazy'}
-                      scrolling="no"
+                      className={`macbook-live-iframe ${iframeLoaded ? 'macbook-live-iframe--loaded' : 'macbook-live-iframe--loading'} ${isExpanded ? 'is-interactive' : ''}`}
+                      loading={index === 0 || isExpanded ? 'eager' : 'lazy'}
+                      scrolling={isExpanded ? 'yes' : 'no'}
                       onLoad={() => setIframeLoaded(true)}
                       onError={() => setIframeFailed(true)}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                       style={{
                         width: '1280px',
                         height: `${iframeMetrics.height}px`,
@@ -341,10 +344,7 @@ export default function Projects() {
   const [liveModalProject, setLiveModalProject] = useState(null);
   const [iframeKey, setIframeKey] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
-  const [modalScale, setModalScale] = useState(1);
-  const [modalCanvasHeight, setModalCanvasHeight] = useState(null);
   const sectionRef = useRef(null);
-  const modalViewportRef = useRef(null);
 
   // Trigger smooth one-time opening animation when Projects section enters view
   useEffect(() => {
@@ -397,79 +397,6 @@ export default function Projects() {
     };
   }, [liveModalProject]);
 
-  // Dynamically scale embedded desktop website inside mobile modal viewport
-  // to preserve full desktop navbar/layout without collapsing into mobile mode
-  useEffect(() => {
-    if (!liveModalProject) return;
-
-    const el = modalViewportRef.current;
-    if (!el) return;
-
-    const DESKTOP_CANVAS_WIDTH = 1200;
-
-    const measureAndApplyScale = () => {
-      const isMobile = window.innerWidth <= 767;
-      if (!isMobile) {
-        setModalScale(1);
-        setModalCanvasHeight(null);
-        return;
-      }
-
-      // ALWAYS use layout dimensions (clientWidth / clientHeight)
-      // which are 100% immune to CSS transforms or animations on ancestors
-      const width = el.clientWidth || el.offsetWidth;
-      const height = el.clientHeight || el.offsetHeight;
-
-      if (width > 0) {
-        const scale = width / DESKTOP_CANVAS_WIDTH;
-        setModalScale(scale);
-        if (height > 0) {
-          // Exact ceiling pixel height to completely fill the viewport with zero bottom gap
-          setModalCanvasHeight(Math.ceil(height / scale));
-        }
-      }
-    };
-
-    measureAndApplyScale();
-    const rafId = requestAnimationFrame(measureAndApplyScale);
-    const timerId = setTimeout(measureAndApplyScale, 350);
-
-    let observer;
-    if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver((entries) => {
-        for (const entry of entries) {
-          const width = entry.contentRect.width;
-          const height = entry.contentRect.height;
-          if (width > 0) {
-            const isMobile = window.innerWidth <= 767;
-            if (!isMobile) {
-              setModalScale(1);
-              setModalCanvasHeight(null);
-              return;
-            }
-            const scale = width / DESKTOP_CANVAS_WIDTH;
-            setModalScale(scale);
-            if (height > 0) {
-              setModalCanvasHeight(Math.ceil(height / scale));
-            }
-          }
-        }
-      });
-      observer.observe(el);
-    }
-
-    window.addEventListener('resize', measureAndApplyScale);
-    window.addEventListener('orientationchange', measureAndApplyScale);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      clearTimeout(timerId);
-      if (observer) observer.disconnect();
-      window.removeEventListener('resize', measureAndApplyScale);
-      window.removeEventListener('orientationchange', measureAndApplyScale);
-    };
-  }, [liveModalProject]);
-
   return (
     <section
       id="projects"
@@ -508,7 +435,8 @@ export default function Projects() {
       </div>
 
       {/* =======================================================
-          ULTRA-REALISTIC MACBOOK PRO HARDWARE INTERACTIVE MODAL VIEWER
+          EXPANDED LAPTOP INTERACTIVE MODAL VIEWER
+          Reuses the exact same MacBookDisplay hardware scaled up
           ======================================================= */}
       {liveModalProject && (
         <div
@@ -516,127 +444,55 @@ export default function Projects() {
           onClick={closeLiveModal}
           role="dialog"
           aria-modal="true"
-          aria-label={`${liveModalProject.title} Interactive MacBook Pro Preview`}
+          aria-label={`${liveModalProject.title} Interactive Laptop Preview`}
         >
-          {/* Ambient Brand Halo Glow behind the MacBook */}
+          {/* Discreet Floating Controls Outside the Laptop Frame */}
           <div
-            className="modal-macbook-glow"
-            style={{
-              '--modal-accent': liveModalProject.accent || 'var(--color-ocean-teal)'
-            }}
-            aria-hidden="true"
-          />
-
-          {/* Ultra-realistic MacBook Pro Device Shell */}
-          <div
-            className="modal-macbook-device"
+            className="modal-floating-controls"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Upper Lid: Aluminum Bezel & Screen Assembly */}
-            <div className="modal-macbook-lid">
-              {/* FaceTime Camera Sensor Cutout */}
-              <div className="modal-macbook-camera" aria-hidden="true">
-                <span className="modal-macbook-camera__lens" />
-              </div>
+            <button
+              type="button"
+              className="modal-floating-btn"
+              onClick={reloadModalIframe}
+              title="Reload preview"
+            >
+              <RotateCw size={14} />
+              <span>Reload</span>
+            </button>
+            <a
+              href={liveModalProject.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="modal-floating-btn modal-floating-btn--primary"
+              title="Open live website in new tab"
+            >
+              <ExternalLink size={14} />
+              <span>Open Site</span>
+            </a>
+            <button
+              type="button"
+              className="modal-floating-btn modal-floating-btn--close"
+              onClick={closeLiveModal}
+              aria-label="Close modal"
+              title="Close (Esc)"
+            >
+              <X size={16} />
+            </button>
+          </div>
 
-              {/* Display Bezel & Active Screen Canvas */}
-              <div className="modal-macbook-screen">
-                {/* macOS Browser Chrome Header Bar */}
-                <div className="modal-browser-chrome">
-                  {/* Traffic Light Window Controls */}
-                  <div className="modal-chrome-dots">
-                    <button
-                      type="button"
-                      className="modal-dot dot-red"
-                      onClick={closeLiveModal}
-                      title="Close Preview (Esc)"
-                      aria-label="Close Preview"
-                    >
-                      <X size={8} />
-                    </button>
-                    <span className="modal-dot dot-yellow" title="Minimize" />
-                    <span className="modal-dot dot-green" title="Zoom" />
-                  </div>
-
-                  {/* Dark Pill URL Address Bar */}
-                  <div className="modal-address-bar">
-                    <Lock size={12} className="modal-address-lock" />
-                    <span className="modal-url-text">{liveModalProject.domain}</span>
-                  </div>
-
-                  {/* Right Action Buttons */}
-                  <div className="modal-actions">
-                    <button
-                      type="button"
-                      className="browser-action-btn"
-                      onClick={reloadModalIframe}
-                      title="Reload preview frame"
-                    >
-                      <RotateCw size={13} />
-                      <span className="btn-label-desktop">Reload</span>
-                    </button>
-                    <a
-                      href={liveModalProject.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="browser-action-btn browser-action-btn--primary"
-                      title="Open live website in new tab"
-                    >
-                      <ExternalLink size={13} />
-                      <span className="btn-label-desktop">Open Site</span>
-                    </a>
-                    <button
-                      type="button"
-                      className="modal-close-btn"
-                      onClick={closeLiveModal}
-                      aria-label="Close modal"
-                      title="Close"
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Live Interactive Iframe Viewport */}
-                <div className="modal-iframe-viewport" ref={modalViewportRef}>
-                  <iframe
-                    key={iframeKey}
-                    src={liveModalProject.liveUrl}
-                    title={`${liveModalProject.title} Live Preview`}
-                    className="modal-iframe"
-                    loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    style={
-                      modalScale < 1
-                        ? {
-                            width: '1200px',
-                            height: modalCanvasHeight
-                              ? `${modalCanvasHeight}px`
-                              : `${Math.round(100 / modalScale)}%`,
-                            transform: `scale(${modalScale})`,
-                            transformOrigin: '0 0',
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            margin: 0,
-                            padding: 0,
-                            border: 'none',
-                            display: 'block'
-                          }
-                        : undefined
-                    }
-                  />
-
-                  {/* Ultra-subtle Retina Glass Sheen Reflection */}
-                  <div className="modal-macbook-glare" aria-hidden="true" />
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom Metallic Base Chassis & Signature Thumb Opening Notch */}
-            <div className="modal-macbook-base" aria-hidden="true">
-              <div className="modal-macbook-notch" />
-            </div>
+          {/* Enlarged Original MacBook Hardware */}
+          <div
+            className="modal-laptop-shell"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <MacBookDisplay
+              project={liveModalProject}
+              index={0}
+              onOpenModal={openLiveModal}
+              isExpanded={true}
+              iframeKey={iframeKey}
+            />
           </div>
         </div>
       )}

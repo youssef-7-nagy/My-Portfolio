@@ -22,8 +22,6 @@ import maghsaltakPlansImg from '../../assets/gallery/Screenshot 2026-11-13 20440
 
 import './WebsiteGlimpses.css';
 
-const CATEGORIES = ['All', 'Maghsaltak', 'Velmora Bliss', 'Ariadne Studio'];
-
 const snapshotsData = [
   {
     id: 'ariadne-story',
@@ -341,14 +339,10 @@ function LightboxModal({ project, onClose, onPrev, onNext, total, index }) {
 }
 
 export default function WebsiteGlimpses({ searchQuery = '' }) {
-  const [activeCategory, setActiveCategory] = useState('All');
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
   const filtered = useMemo(() => {
     let list = snapshotsData;
-    if (activeCategory !== 'All') {
-      list = list.filter((p) => p.category === activeCategory);
-    }
     if (searchQuery && searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       list = list.filter(
@@ -359,7 +353,7 @@ export default function WebsiteGlimpses({ searchQuery = '' }) {
       );
     }
     return list;
-  }, [activeCategory, searchQuery]);
+  }, [searchQuery]);
 
   const openLightbox = (idx) => setLightboxIndex(idx);
   const closeLightbox = () => setLightboxIndex(null);
@@ -389,41 +383,9 @@ export default function WebsiteGlimpses({ searchQuery = '' }) {
       <div className="container glimpses-container">
         {/* Section Header */}
         <div className="glimpses-header">
-          <div className="glimpses-header-row">
-            <div className="glimpses-header-left">
-              <h2 className="section-title glimpses-title">
-                Website <span className="gradient-text">Glimpses</span>
-              </h2>
-            </div>
-            <p className="glimpses-subtitle">
-              {filtered.length} production snapshots &mdash; click any image to open the full-screen interactive viewer.
-            </p>
-          </div>
-        </div>
-
-        {/* Category Filter Pills */}
-        <div className="glimpses-filter-row">
-          <div className="glimpses-filter-pills">
-            {CATEGORIES.map((cat) => {
-              const count =
-                cat === 'All'
-                  ? snapshotsData.length
-                  : snapshotsData.filter((s) => s.category === cat).length;
-              const isActive = activeCategory === cat;
-
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setActiveCategory(cat)}
-                  className={`glimpses-filter-btn ${isActive ? 'is-active' : ''}`}
-                >
-                  <span>{cat}</span>
-                  <span className="glimpses-filter-count">{count}</span>
-                </button>
-              );
-            })}
-          </div>
+          <h2 className="section-title glimpses-title">
+            Website <span className="gradient-text">Glimpses</span>
+          </h2>
         </div>
 
         {/* Empty State */}

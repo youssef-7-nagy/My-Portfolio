@@ -103,7 +103,6 @@ export default function Navbar({ splashActive = false }) {
               className={`navbar__brand-text ${splashActive ? 'navbar__brand-text--hidden' : 'navbar__brand-text--visible'}`}
             >
               youssef<span className="navbar__brand-dot">.dev</span>
-              <span className="navbar__brand-sup">®</span>
             </span>
           </a>
 
@@ -182,7 +181,7 @@ export default function Navbar({ splashActive = false }) {
           {/* Top Bar with Brand & Close Button */}
           <div className="navbar-drawer__header">
             <span className="navbar-drawer__brand-title">
-              youssef.dev<span>®</span>
+              youssef.dev
             </span>
             <button
               className="navbar-drawer__close-btn"

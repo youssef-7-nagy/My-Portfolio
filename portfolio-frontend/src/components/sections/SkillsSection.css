@@ -250,14 +250,14 @@
 
 .expertise-conn-base {
   fill: none;
-  stroke: rgba(var(--color-deep-steel-blue-rgb), 0.2);
-  stroke-width: 1.25;
-  transition: stroke 0.25s ease;
+  stroke: rgba(var(--color-ocean-teal-rgb), 0.45);
+  stroke-width: 1.5;
+  transition: stroke 0.25s ease, stroke-width 0.25s ease;
 }
 
 [data-theme='dark'] .expertise-conn-base,
 :root:not([data-theme='light']) .expertise-conn-base {
-  stroke: rgba(var(--color-light-gray-rgb), 0.18);
+  stroke: rgba(var(--color-ocean-teal-rgb), 0.55);
 }
 
 .expertise-conn-flow {
