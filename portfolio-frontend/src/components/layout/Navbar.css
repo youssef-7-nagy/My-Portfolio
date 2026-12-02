@@ -336,15 +336,15 @@
   width: 16px;
   height: 2.5px;
   border-radius: var(--radius-full);
-  background: var(--color-warm-yellow);
-  box-shadow: 0 0 8px var(--color-warm-yellow), 0 0 16px rgba(var(--color-warm-yellow-rgb), 0.6);
+  background: var(--color-warm-orange);
+  box-shadow: 0 0 8px var(--color-warm-orange), 0 0 16px rgba(var(--color-warm-orange-rgb), 0.6);
   animation: navIndicatorPulse 2.4s ease-in-out infinite;
   z-index: 2;
 }
 
 [data-theme='light'] .navbar__active-indicator {
-  background: var(--color-ocean-teal);
-  box-shadow: 0 0 8px rgba(var(--color-ocean-teal-rgb), 0.7);
+  background: var(--color-warm-orange);
+  box-shadow: 0 0 8px rgba(var(--color-warm-orange-rgb), 0.65);
 }
 
 /* ==========================================================================
@@ -429,15 +429,18 @@
   position: fixed;
   inset: 0;
   z-index: 2000;
+  opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: visibility 0.4s ease;
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.28s;
   overflow: hidden;
 }
 
 .navbar-drawer--open {
+  opacity: 1;
   visibility: visible;
   pointer-events: auto;
+  transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
 }
 
 /* Deep Monochromatic Gradient Backdrop */

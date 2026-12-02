@@ -40,24 +40,24 @@
   gap: 8px;
   padding: 6px 14px;
   border-radius: var(--radius-full);
-  background: rgba(var(--color-ocean-teal-rgb), 0.12);
-  border: 1px solid rgba(var(--color-ocean-teal-rgb), 0.3);
+  background: rgba(var(--color-warm-orange-rgb), 0.12);
+  border: 1px solid rgba(var(--color-warm-orange-rgb), 0.3);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-ocean-teal);
+  color: var(--color-warm-orange);
   margin-bottom: 1rem;
 }
 
 [data-theme='light'] .glimpses-pill-badge {
-  background: rgba(60, 110, 113, 0.08);
-  border-color: rgba(60, 110, 113, 0.25);
-  color: #365D6B;
+  background: rgba(var(--color-warm-orange-rgb), 0.08);
+  border-color: rgba(var(--color-warm-orange-rgb), 0.28);
+  color: var(--color-warm-orange);
 }
 
 .glimpses-pill-badge__icon {
-  color: var(--color-warm-yellow);
+  color: var(--color-warm-orange);
 }
 
 .glimpses-header-row {
@@ -143,30 +143,30 @@
 
 .glimpses-filter-btn:hover {
   color: var(--text-primary);
-  border-color: var(--color-ocean-teal);
-  background: rgba(var(--color-ocean-teal-rgb), 0.1);
+  border-color: var(--color-warm-orange);
+  background: rgba(var(--color-warm-orange-rgb), 0.1);
   transform: translateY(-2px);
 }
 
 [data-theme='light'] .glimpses-filter-btn:hover {
-  background: rgba(60, 110, 113, 0.1);
-  border-color: #365D6B;
+  background: rgba(var(--color-warm-orange-rgb), 0.1);
+  border-color: var(--color-warm-orange);
   color: var(--color-black);
 }
 
 /* Active Filter Pill */
 .glimpses-filter-btn.is-active {
-  background: linear-gradient(135deg, var(--color-ocean-teal), var(--color-deep-steel-blue));
+  background: linear-gradient(135deg, var(--color-warm-orange), #b84820);
   border-color: transparent;
   color: var(--color-white);
-  box-shadow: 0 4px 18px rgba(var(--color-ocean-teal-rgb), 0.35);
+  box-shadow: 0 4px 18px rgba(var(--color-warm-orange-rgb), 0.35);
   transform: translateY(-2px);
 }
 
 [data-theme='light'] .glimpses-filter-btn.is-active {
-  background: linear-gradient(135deg, #284B63, #3C6E71);
+  background: linear-gradient(135deg, #DC5F31, #b84820);
   color: #FFFFFF;
-  box-shadow: 0 4px 16px rgba(40, 75, 99, 0.25);
+  box-shadow: 0 4px 16px rgba(var(--color-warm-orange-rgb), 0.28);
 }
 
 .glimpses-filter-count {
@@ -711,7 +711,7 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  background: linear-gradient(135deg, var(--color-ocean-teal), var(--color-deep-steel-blue));
+  background: linear-gradient(135deg, var(--color-warm-orange), #b84820);
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #FFFFFF;
   text-decoration: none;
@@ -719,10 +719,10 @@
 }
 
 .glimpses-lightbox-live-btn:hover {
-  background: linear-gradient(135deg, var(--color-warm-yellow), var(--color-ocean-teal));
-  color: #000000;
+  background: linear-gradient(135deg, #E87A52, var(--color-warm-orange));
+  color: #FFFFFF;
   transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(var(--color-warm-yellow-rgb), 0.35);
+  box-shadow: 0 4px 16px rgba(var(--color-warm-orange-rgb), 0.35);
 }
 
 /* ==========================================================================

@@ -79,11 +79,6 @@ export default function Footer() {
             <p className="footer__description">
               Building digital experiences with clean code, thoughtful design, and scalable architecture.
             </p>
-
-            <div className="footer__availability">
-              <span className="footer__availability-dot" aria-hidden="true" />
-              <span>Available for new opportunities</span>
-            </div>
           </div>
 
           {/* CENTER – Navigation */}

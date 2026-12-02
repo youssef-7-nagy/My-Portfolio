@@ -38,7 +38,7 @@
 
 .ag-nav-arrow:active {
   transform: translateY(-50%) scale(0.92);
-  background: var(--color-ocean-teal, #3C6E71);
+  background: var(--color-warm-orange, #DC5F31);
 }
 
 .ag-nav-arrow--left {
@@ -50,7 +50,7 @@
 }
 
 .accordion-gallery {
-  --ag-accent: var(--color-warm-yellow, #F4D35E);
+  --ag-accent: var(--color-warm-orange, #DC5F31);
   --ag-overlay: #000000;
   --ag-text: #ffffff;
   --ag-gap: 12px;

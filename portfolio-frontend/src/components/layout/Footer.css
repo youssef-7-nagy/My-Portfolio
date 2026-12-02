@@ -65,7 +65,7 @@
 }
 
 .footer__brand-dot {
-  color: var(--color-ocean-teal);
+  color: var(--color-warm-orange);
 }
 
 .footer__brand-sup {
@@ -98,8 +98,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--color-ocean-teal);
-  box-shadow: 0 0 0 3px rgba(var(--color-ocean-teal-rgb), 0.18);
+  background: var(--color-warm-orange);
+  box-shadow: 0 0 0 3px rgba(var(--color-warm-orange-rgb), 0.18);
   flex-shrink: 0;
 }
 
@@ -148,7 +148,7 @@
   bottom: 0;
   width: 0;
   height: 1.5px;
-  background: var(--color-ocean-teal);
+  background: var(--color-warm-orange);
   transition: width 0.22s ease;
 }
 
@@ -196,8 +196,8 @@
 
 .footer__social-link:hover {
   color: var(--color-white);
-  background: var(--color-ocean-teal);
-  border-color: var(--color-ocean-teal);
+  background: var(--color-warm-orange);
+  border-color: var(--color-warm-orange);
   transform: translateY(-2px);
 }
 
@@ -214,7 +214,7 @@
 }
 
 .footer__email-link:hover {
-  color: var(--color-ocean-teal);
+  color: var(--color-warm-orange);
 }
 
 /* ==========================================================================
@@ -276,8 +276,8 @@
 }
 
 .footer__top-btn:hover {
-  color: var(--color-ocean-teal);
-  border-color: var(--color-ocean-teal);
+  color: var(--color-warm-orange);
+  border-color: var(--color-warm-orange);
   transform: translateY(-2px);
 }
 

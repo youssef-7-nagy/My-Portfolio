@@ -255,8 +255,8 @@
 .hero-floating-card--top {
   position: absolute;
   right: max(24px, 8.5vw);
-  top: clamp(26%, 30vh, 34%);
-  width: clamp(145px, 14vw, 195px);
+  top: clamp(31%, 35vh, 39%);
+  width: clamp(165px, 16vw, 225px);
   background: #FFFFFF;
   border-radius: 6px;
   padding: clamp(7px, 0.75vw, 10px);

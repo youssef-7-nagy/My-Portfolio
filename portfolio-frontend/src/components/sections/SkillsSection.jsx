@@ -277,7 +277,7 @@ export default function SkillsSection() {
                       markerUnits="userSpaceOnUse"
                       orient="auto"
                     >
-                      <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--color-ocean-teal)" />
+                      <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--color-warm-orange)" />
                     </marker>
                     <marker
                       id="expertise-arrow-yellow"
@@ -289,7 +289,7 @@ export default function SkillsSection() {
                       markerUnits="userSpaceOnUse"
                       orient="auto"
                     >
-                      <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="var(--color-warm-yellow)" />
+                      <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="#E87A52" />
                     </marker>
                   </defs>
 
@@ -557,10 +557,10 @@ export default function SkillsSection() {
               style={
                 toolkitScale < 1
                   ? {
-                      width: `${BASE_TOOLKIT_WIDTH}px`,
-                      transform: `scale(${toolkitScale})`,
-                      transformOrigin: 'top left',
-                    }
+                    width: `${BASE_TOOLKIT_WIDTH}px`,
+                    transform: `scale(${toolkitScale})`,
+                    transformOrigin: 'top left',
+                  }
                   : undefined
               }
             >

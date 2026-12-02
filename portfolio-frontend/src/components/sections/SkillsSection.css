@@ -28,13 +28,13 @@
 .skills-bg-glow--teal {
   top: 15%;
   left: -10%;
-  background: radial-gradient(circle, var(--color-ocean-teal) 0%, transparent 70%);
+  background: radial-gradient(circle, var(--color-warm-orange) 0%, transparent 70%);
 }
 
 .skills-bg-glow--yellow {
   top: 45%;
   right: -10%;
-  background: radial-gradient(circle, var(--color-warm-yellow) 0%, transparent 70%);
+  background: radial-gradient(circle, #E87A52 0%, transparent 70%);
   opacity: 0.08;
 }
 
@@ -57,8 +57,8 @@
 
 [data-theme='light'] .skills-bg-grid {
   background-image:
-    linear-gradient(to right, rgba(var(--color-ocean-teal-rgb), 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(var(--color-ocean-teal-rgb), 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(var(--color-warm-orange-rgb), 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--color-warm-orange-rgb), 0.04) 1px, transparent 1px);
 }
 
 .skills-container {
@@ -82,26 +82,26 @@
   align-items: center;
   gap: 8px;
   padding: 6px 16px;
-  background: rgba(var(--color-ocean-teal-rgb), 0.12);
-  border: 1px solid rgba(var(--color-ocean-teal-rgb), 0.35);
+  background: rgba(var(--color-warm-orange-rgb), 0.12);
+  border: 1px solid rgba(var(--color-warm-orange-rgb), 0.35);
   border-radius: var(--radius-full);
-  color: var(--color-ocean-teal);
+  color: var(--color-warm-orange);
   font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   margin-bottom: 1.1rem;
   backdrop-filter: blur(8px);
-  box-shadow: 0 2px 12px rgba(var(--color-ocean-teal-rgb), 0.15);
+  box-shadow: 0 2px 12px rgba(var(--color-warm-orange-rgb), 0.15);
 }
 
 [data-theme='light'] .skills-pill-badge {
-  background: rgba(var(--color-ocean-teal-rgb), 0.08);
-  border-color: rgba(var(--color-ocean-teal-rgb), 0.25);
-  color: #365D6B;
+  background: rgba(var(--color-warm-orange-rgb), 0.08);
+  border-color: rgba(var(--color-warm-orange-rgb), 0.28);
+  color: var(--color-warm-orange);
 }
 
 .skills-pill-badge__icon {
-  color: var(--color-ocean-teal);
+  color: var(--color-warm-orange);
 }
 
 .skills-title {
@@ -250,19 +250,19 @@
 
 .expertise-conn-base {
   fill: none;
-  stroke: rgba(var(--color-ocean-teal-rgb), 0.45);
+  stroke: rgba(var(--color-warm-orange-rgb), 0.45);
   stroke-width: 1.5;
   transition: stroke 0.25s ease, stroke-width 0.25s ease;
 }
 
 [data-theme='dark'] .expertise-conn-base,
 :root:not([data-theme='light']) .expertise-conn-base {
-  stroke: rgba(var(--color-ocean-teal-rgb), 0.55);
+  stroke: rgba(var(--color-warm-orange-rgb), 0.55);
 }
 
 .expertise-conn-flow {
   fill: none;
-  stroke: var(--color-ocean-teal);
+  stroke: var(--color-warm-orange);
   stroke-width: 1.6;
   stroke-dasharray: 4 6;
   animation: expertiseDashFlow 2.8s linear infinite;
@@ -272,24 +272,24 @@
 
 .expertise-conn-group.is-highlighted .expertise-conn-base,
 .expertise-conn-group.is-highlighted .expertise-conn-flow {
-  stroke: var(--color-warm-yellow);
+  stroke: #E87A52;
   opacity: 1;
   stroke-width: 2;
 }
 
 .expertise-conn-origin {
-  fill: var(--color-ocean-teal);
+  fill: var(--color-warm-orange);
   stroke: var(--color-white);
   stroke-width: 1.25;
   transition: fill 0.25s ease;
 }
 
 .expertise-conn-group.is-highlighted .expertise-conn-origin {
-  fill: var(--color-warm-yellow);
+  fill: #E87A52;
 }
 
 .expertise-conn-particle {
-  fill: var(--color-warm-yellow);
+  fill: var(--color-warm-orange);
   opacity: 0.9;
 }
 
@@ -330,8 +330,8 @@
 
 .skill-card:hover,
 .skill-card.is-card-hovered {
-  border-color: rgba(var(--color-ocean-teal-rgb), 0.5);
-  box-shadow: 0 10px 32px rgba(var(--color-ocean-teal-rgb), 0.15);
+  border-color: rgba(var(--color-warm-orange-rgb), 0.55);
+  box-shadow: 0 10px 32px rgba(var(--color-warm-orange-rgb), 0.16);
   transform: translateY(-2px);
 }
 
@@ -341,8 +341,8 @@
 }
 
 .skill-card--primary-highlight {
-  border-color: rgba(var(--color-ocean-teal-rgb), 0.5);
-  box-shadow: 0 8px 36px rgba(var(--color-ocean-teal-rgb), 0.18);
+  border-color: rgba(var(--color-warm-orange-rgb), 0.5);
+  box-shadow: 0 8px 36px rgba(var(--color-warm-orange-rgb), 0.16);
   background: linear-gradient(145deg,
       rgba(var(--color-deep-steel-blue-rgb), 0.22) 0%,
       rgba(var(--color-deep-steel-blue-rgb), 0.1) 100%);
@@ -351,9 +351,9 @@
 [data-theme='light'] .skill-card--primary-highlight {
   background: linear-gradient(145deg,
       rgba(255, 255, 255, 0.98) 0%,
-      rgba(245, 248, 250, 0.95) 100%);
-  border-color: rgba(54, 93, 107, 0.45);
-  box-shadow: 0 10px 35px rgba(54, 93, 107, 0.1);
+      rgba(255, 249, 246, 0.95) 100%);
+  border-color: rgba(var(--color-warm-orange-rgb), 0.45);
+  box-shadow: 0 10px 35px rgba(var(--color-warm-orange-rgb), 0.1);
 }
 
 .skill-card__specialization-tag {
@@ -361,10 +361,10 @@
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
-  background: rgba(var(--color-warm-yellow-rgb), 0.15);
-  border: 1px solid rgba(var(--color-warm-yellow-rgb), 0.4);
+  background: rgba(var(--color-warm-orange-rgb), 0.15);
+  border: 1px solid rgba(var(--color-warm-orange-rgb), 0.4);
   border-radius: var(--radius-full);
-  color: var(--color-warm-yellow);
+  color: var(--color-warm-orange);
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -373,9 +373,9 @@
 }
 
 [data-theme='light'] .skill-card__specialization-tag {
-  background: rgba(244, 211, 94, 0.2);
-  border-color: rgba(244, 211, 94, 0.6);
-  color: #B38600;
+  background: rgba(var(--color-warm-orange-rgb), 0.12);
+  border-color: rgba(var(--color-warm-orange-rgb), 0.45);
+  color: var(--color-warm-orange);
 }
 
 /* Card Header */
@@ -399,17 +399,17 @@
   width: 44px;
   height: 44px;
   border-radius: var(--radius-md);
-  background: rgba(var(--color-ocean-teal-rgb), 0.14);
-  border: 1px solid rgba(var(--color-ocean-teal-rgb), 0.3);
-  color: var(--color-ocean-teal);
+  background: rgba(var(--color-warm-orange-rgb), 0.14);
+  border: 1px solid rgba(var(--color-warm-orange-rgb), 0.35);
+  color: var(--color-warm-orange);
   flex-shrink: 0;
   transition: transform var(--transition-base);
 }
 
 [data-theme='light'] .skill-card__icon-box {
-  background: rgba(54, 93, 107, 0.1);
-  border-color: rgba(54, 93, 107, 0.25);
-  color: #365D6B;
+  background: rgba(var(--color-warm-orange-rgb), 0.12);
+  border-color: rgba(var(--color-warm-orange-rgb), 0.32);
+  color: var(--color-warm-orange);
 }
 
 .skill-card:hover .skill-card__icon-box {
@@ -417,15 +417,15 @@
 }
 
 .skill-card__icon-box--green {
-  background: rgba(16, 185, 129, 0.14);
-  border-color: rgba(16, 185, 129, 0.3);
-  color: #10B981;
+  background: rgba(var(--color-warm-orange-rgb), 0.14);
+  border-color: rgba(var(--color-warm-orange-rgb), 0.35);
+  color: var(--color-warm-orange);
 }
 
 .skill-card__icon-box--primary {
-  background: rgba(var(--color-ocean-teal-rgb), 0.22);
-  border-color: var(--color-ocean-teal);
-  box-shadow: 0 0 16px rgba(var(--color-ocean-teal-rgb), 0.25);
+  background: rgba(var(--color-warm-orange-rgb), 0.2);
+  border-color: var(--color-warm-orange);
+  box-shadow: 0 0 16px rgba(var(--color-warm-orange-rgb), 0.25);
 }
 
 .skill-card__header-text {
@@ -464,8 +464,8 @@
 }
 
 .skill-card__chevron-btn:hover {
-  background: var(--color-ocean-teal);
-  border-color: var(--color-ocean-teal);
+  background: var(--color-warm-orange);
+  border-color: var(--color-warm-orange);
   color: var(--color-white);
   transform: translateX(2px);
 }
@@ -516,19 +516,19 @@
 
 .skill-item-pill:hover,
 .skill-item-pill.is-selected {
-  background: rgba(var(--color-ocean-teal-rgb), 0.18);
-  border-color: var(--color-ocean-teal);
+  background: rgba(var(--color-warm-orange-rgb), 0.15);
+  border-color: var(--color-warm-orange);
   color: var(--text-primary);
   transform: translateY(-3px);
-  box-shadow: 0 6px 18px rgba(var(--color-ocean-teal-rgb), 0.2);
+  box-shadow: 0 6px 18px rgba(var(--color-warm-orange-rgb), 0.2);
 }
 
 [data-theme='light'] .skill-item-pill:hover,
 [data-theme='light'] .skill-item-pill.is-selected {
-  background: rgba(54, 93, 107, 0.12);
-  border-color: #365D6B;
+  background: rgba(var(--color-warm-orange-rgb), 0.1);
+  border-color: var(--color-warm-orange);
   color: var(--color-black);
-  box-shadow: 0 4px 14px rgba(54, 93, 107, 0.15);
+  box-shadow: 0 4px 14px rgba(var(--color-warm-orange-rgb), 0.16);
 }
 
 .skill-card--backend .skill-item-pill {
@@ -674,15 +674,16 @@
 
 .skill-spotlight-bar__title-row {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: baseline;
+  gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
 
 .skill-spotlight-bar__name {
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
   color: var(--text-primary);
 }
 
@@ -691,30 +692,47 @@
 }
 
 .skill-spotlight-bar__level {
-  font-size: 0.78rem;
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
   font-weight: 600;
-  color: var(--color-ocean-teal);
-  background: rgba(var(--color-ocean-teal-rgb), 0.12);
-  padding: 2px 10px;
-  border-radius: var(--radius-full);
+  letter-spacing: -0.005em;
+  color: var(--color-warm-orange);
+  background: transparent;
+  border: none;
+  padding: 0;
 }
 
 [data-theme='light'] .skill-spotlight-bar__level {
-  color: #365D6B;
-  background: rgba(54, 93, 107, 0.1);
+  color: var(--color-warm-orange);
+  background: transparent;
 }
 
 .skill-spotlight-bar__cat-badge {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
   color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-left: 1px solid rgba(var(--color-light-gray-rgb), 0.25);
+  padding: 0 0 0 12px;
+}
+
+[data-theme='light'] .skill-spotlight-bar__cat-badge {
+  color: var(--color-deep-steel-blue);
+  opacity: 0.72;
+  background: transparent;
+  border-left-color: rgba(var(--color-deep-steel-blue-rgb), 0.22);
 }
 
 .skill-spotlight-bar__desc {
   font-size: 0.88rem;
   color: var(--text-secondary);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .skill-spotlight-bar__right {
@@ -722,36 +740,61 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
+  padding-left: 1.5rem;
+  border-left: 1px solid rgba(var(--color-light-gray-rgb), 0.16);
+}
+
+[data-theme='light'] .skill-spotlight-bar__right {
+  border-left-color: rgba(var(--color-deep-steel-blue-rgb), 0.12);
 }
 
 .skill-spotlight-bar__projects-label {
-  font-size: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.66rem;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.11em;
   color: var(--text-muted);
   font-weight: 600;
 }
 
 .skill-spotlight-bar__projects-pills {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 16px;
   flex-wrap: wrap;
 }
 
 .skill-spotlight-bar__project-pill {
-  font-size: 0.78rem;
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
   font-weight: 600;
-  padding: 4px 12px;
-  border-radius: var(--radius-full);
-  background: rgba(var(--color-warm-yellow-rgb), 0.15);
-  border: 1px solid rgba(var(--color-warm-yellow-rgb), 0.35);
-  color: var(--color-warm-yellow);
+  letter-spacing: -0.01em;
+  padding: 0 0 2px 0;
+  border: none;
+  border-bottom: 1.5px solid rgba(var(--color-warm-orange-rgb), 0.45);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-primary);
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+  cursor: default;
+}
+
+.skill-spotlight-bar__project-pill:hover {
+  color: var(--color-warm-orange);
+  border-bottom-color: var(--color-warm-orange);
 }
 
 [data-theme='light'] .skill-spotlight-bar__project-pill {
-  background: rgba(244, 211, 94, 0.2);
-  border-color: rgba(244, 211, 94, 0.5);
-  color: #996F00;
+  background: transparent;
+  border-bottom-color: rgba(var(--color-warm-orange-rgb), 0.45);
+  color: var(--color-black);
+}
+
+[data-theme='light'] .skill-spotlight-bar__project-pill:hover {
+  background: transparent;
+  color: var(--color-warm-orange);
+  border-bottom-color: var(--color-warm-orange);
 }
 
 /* ==========================================================================
@@ -899,8 +942,8 @@
 }
 
 .toolkit-card:hover {
-  border-color: rgba(var(--color-ocean-teal-rgb), 0.5);
-  box-shadow: 0 8px 28px rgba(var(--color-ocean-teal-rgb), 0.15);
+  border-color: rgba(var(--color-warm-orange-rgb), 0.55);
+  box-shadow: 0 8px 28px rgba(var(--color-warm-orange-rgb), 0.16);
   transform: translateY(-3px);
 }
 
@@ -918,15 +961,15 @@
   width: 38px;
   height: 38px;
   border-radius: var(--radius-md);
-  background: rgba(var(--color-ocean-teal-rgb), 0.15);
-  border: 1px solid rgba(var(--color-ocean-teal-rgb), 0.3);
-  color: var(--color-ocean-teal);
+  background: rgba(var(--color-warm-orange-rgb), 0.14);
+  border: 1px solid rgba(var(--color-warm-orange-rgb), 0.32);
+  color: var(--color-warm-orange);
 }
 
 [data-theme='light'] .toolkit-card__icon-box {
-  background: rgba(54, 93, 107, 0.1);
-  border-color: rgba(54, 93, 107, 0.25);
-  color: #365D6B;
+  background: rgba(var(--color-warm-orange-rgb), 0.1);
+  border-color: rgba(var(--color-warm-orange-rgb), 0.28);
+  color: var(--color-warm-orange);
 }
 
 .toolkit-card__number {
@@ -1001,14 +1044,14 @@
   width: 24px;
   height: 28px;
   overflow: visible;
-  filter: drop-shadow(0 0 5px rgba(var(--color-warm-yellow-rgb), 0.45));
+  filter: drop-shadow(0 0 5px rgba(var(--color-warm-orange-rgb), 0.45));
   transition: all var(--transition-base);
   cursor: pointer;
   animation: goldenChevronFlow 2.4s ease-in-out infinite;
 }
 
 .golden-arrow {
-  fill: var(--color-warm-yellow);
+  fill: var(--color-warm-orange);
   transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -1027,12 +1070,12 @@
 /* Hover Interaction: Compress inward and brighten (matches reference behavior) */
 .toolkit-step-item:hover .golden-more-arrows,
 .golden-more-arrows:hover {
-  filter: drop-shadow(0 0 9px rgba(var(--color-warm-yellow-rgb), 0.85));
+  filter: drop-shadow(0 0 9px rgba(var(--color-warm-orange-rgb), 0.85));
 }
 
 .toolkit-step-item:hover .golden-arrow,
 .golden-more-arrows:hover .golden-arrow {
-  fill: #FFE57F;
+  fill: #E87A52;
 }
 
 .toolkit-step-item:hover .golden-arrow-bottom,

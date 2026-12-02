@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { navLinks, developer } from '../../data/portfolioData';
 import { X } from 'lucide-react';
-import { FaGithub, FaLinkedin, FaTwitter } from 'react-icons/fa';
 import yLogoBlack from '../../assets/logos/y.png';
 import yLogoWhite from '../../assets/logos/y-white.png';
 import ThemeSwitch from '../ui/ThemeSwitch';
@@ -215,44 +214,6 @@ export default function Navbar({ splashActive = false }) {
                 })}
               </ul>
             </nav>
-          </div>
-
-          {/* Bottom Bar Info & Socials */}
-          <div className="navbar-drawer__footer">
-            <div className="navbar-drawer__status">
-              <span className="navbar-drawer__status-dot" />
-              Available for work &bull; ©2026
-            </div>
-
-            <div className="navbar-drawer__socials">
-              <a
-                href="https://github.com/youssef-7-nagy"
-                target="_blank"
-                rel="noreferrer"
-                className="navbar-drawer__social-btn"
-                aria-label="GitHub"
-              >
-                <FaGithub size={16} />
-              </a>
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noreferrer"
-                className="navbar-drawer__social-btn"
-                aria-label="LinkedIn"
-              >
-                <FaLinkedin size={16} />
-              </a>
-              <a
-                href="https://x.com"
-                target="_blank"
-                rel="noreferrer"
-                className="navbar-drawer__social-btn"
-                aria-label="Twitter / X"
-              >
-                <FaTwitter size={16} />
-              </a>
-            </div>
           </div>
         </div>
       </div>

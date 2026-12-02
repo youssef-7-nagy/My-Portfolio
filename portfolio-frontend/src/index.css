@@ -10,6 +10,8 @@
   /* ========================================================================
      OFFICIAL 6-COLOR FOUNDATION (IMMUTABLE PALETTE)
      ======================================================================== */
+  --color-warm-orange: #DC5F31;
+  --color-warm-orange-rgb: 220, 95, 49;
   --color-warm-yellow: #F4D35E;
   --color-ocean-teal: #3C6E71;
   --color-deep-steel-blue: #284B63;
@@ -56,8 +58,8 @@
   --accent-1: var(--color-ocean-teal);
   --accent-2: var(--color-warm-yellow);
   --accent-3: var(--color-deep-steel-blue);
-  --gradient-accent: linear-gradient(135deg, var(--color-ocean-teal), var(--color-warm-yellow));
-  --gradient-accent-hover: linear-gradient(135deg, var(--color-deep-steel-blue), var(--color-ocean-teal));
+  --gradient-accent: linear-gradient(135deg, var(--color-warm-orange), #E87A52);
+  --gradient-accent-hover: linear-gradient(135deg, #b84820, var(--color-warm-orange));
   --gradient-hero: linear-gradient(135deg, var(--color-warm-yellow), var(--color-ocean-teal), var(--color-deep-steel-blue));
 
   /* Glassmorphism */
@@ -118,8 +120,8 @@
   --accent-1: var(--color-ocean-teal);
   --accent-2: var(--color-warm-yellow);
   --accent-3: var(--color-deep-steel-blue);
-  --gradient-accent: linear-gradient(135deg, var(--color-deep-steel-blue), var(--color-ocean-teal));
-  --gradient-accent-hover: linear-gradient(135deg, var(--color-ocean-teal), var(--color-warm-yellow));
+  --gradient-accent: linear-gradient(135deg, #b84820, var(--color-warm-orange));
+  --gradient-accent-hover: linear-gradient(135deg, var(--color-warm-orange), #E87A52);
   --gradient-hero: linear-gradient(135deg, var(--color-deep-steel-blue), var(--color-ocean-teal), var(--color-warm-yellow));
 
   --glass-bg: rgba(var(--color-white-rgb), 0.88);
@@ -235,28 +237,28 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn-primary {
-  background: var(--color-ocean-teal);
+  background: var(--color-warm-orange);
   color: var(--color-white);
-  box-shadow: 0 4px 18px rgba(var(--color-ocean-teal-rgb), 0.35);
+  box-shadow: 0 4px 18px rgba(var(--color-warm-orange-rgb), 0.35);
 }
 
 .btn-primary:hover {
-  background: var(--color-deep-steel-blue);
+  background: #b84820;
   color: var(--color-white);
   transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(var(--color-warm-yellow-rgb), 0.3);
+  box-shadow: 0 6px 24px rgba(var(--color-warm-orange-rgb), 0.4);
 }
 
 .btn-outline {
-  border: 1.5px solid var(--color-ocean-teal);
-  color: var(--color-ocean-teal);
+  border: 1.5px solid var(--color-warm-orange);
+  color: var(--color-warm-orange);
   background: transparent;
 }
 
 .btn-outline:hover {
-  background: rgba(var(--color-ocean-teal-rgb), 0.12);
-  border-color: var(--color-warm-yellow);
-  color: var(--color-warm-yellow);
+  background: rgba(var(--color-warm-orange-rgb), 0.12);
+  border-color: var(--color-warm-orange);
+  color: var(--color-warm-orange);
   transform: translateY(-2px);
 }
 

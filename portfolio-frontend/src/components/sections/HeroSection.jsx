@@ -1,8 +1,8 @@
-import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { FaReact, FaNodeJs } from 'react-icons/fa';
 import { SiExpress } from 'react-icons/si';
 import youssefPhoto from '../../assets/logos/youssef_photo.png';
-import projectPreview from '../../assets/projects/ariadne_preview.png';
+import projectPreview from '../../assets/projects/mern_hero_card.jpg';
 import './HeroSection.css';
 
 /**
@@ -105,8 +105,8 @@ export default function HeroSection() {
               />
             </div>
             <div className="hero-floating-card__meta">
-              <span className="hero-floating-card__tag"># ZENTIX</span>
-              <span className="hero-floating-card__category">/Design</span>
+              <span className="hero-floating-card__tag"># MERN STACK</span>
+              <span className="hero-floating-card__category">/Full-Stack</span>
             </div>
           </div>
 
@@ -114,7 +114,6 @@ export default function HeroSection() {
           <div className="hero-floating-badge hero-floating-badge--bottom">
             <div className="hero-floating-badge__header">
               <span className="hero-floating-badge__label">Let&rsquo;s Talk</span>
-              <Sparkles size={13} className="hero-floating-badge__sparkle" />
             </div>
             <div className="hero-floating-badge__body">
               <img

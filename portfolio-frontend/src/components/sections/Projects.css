@@ -121,9 +121,9 @@
   transform: translateX(-50%);
   background: linear-gradient(180deg,
       transparent 0%,
-      rgba(var(--color-ocean-teal-rgb), 0.35) 15%,
-      rgba(var(--color-warm-yellow-rgb), 0.4) 50%,
-      rgba(var(--color-ocean-teal-rgb), 0.35) 85%,
+      rgba(var(--color-warm-orange-rgb), 0.35) 15%,
+      rgba(var(--color-warm-orange-rgb), 0.5) 50%,
+      rgba(var(--color-warm-orange-rgb), 0.35) 85%,
       transparent 100%);
   pointer-events: none;
   z-index: 1;
@@ -133,7 +133,7 @@
   background: linear-gradient(180deg,
       transparent 0%,
       rgba(0, 0, 0, 0.12) 15%,
-      rgba(var(--color-ocean-teal-rgb), 0.35) 50%,
+      rgba(var(--color-warm-orange-rgb), 0.4) 50%,
       rgba(0, 0, 0, 0.12) 85%,
       transparent 100%);
 }
@@ -189,8 +189,8 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--color-warm-yellow);
-  box-shadow: 0 0 14px var(--color-warm-yellow);
+  background: var(--color-warm-orange);
+  box-shadow: 0 0 14px var(--color-warm-orange);
   border: 2px solid var(--color-black);
   opacity: 0;
   transform: scale(0.3);
@@ -199,8 +199,8 @@
 }
 
 [data-theme='light'] .track-node-dot {
-  background: var(--color-ocean-teal);
-  box-shadow: 0 0 14px rgba(var(--color-ocean-teal-rgb), 0.5);
+  background: var(--color-warm-orange);
+  box-shadow: 0 0 14px rgba(var(--color-warm-orange-rgb), 0.5);
   border-color: var(--color-white);
 }
 
@@ -391,13 +391,13 @@
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: -0.04em;
-  color: var(--color-warm-yellow);
-  text-shadow: 0 0 24px rgba(var(--color-warm-yellow-rgb), 0.35);
+  color: var(--color-warm-orange);
+  text-shadow: 0 0 24px rgba(var(--color-warm-orange-rgb), 0.35);
 }
 
 [data-theme='light'] .project-number-ghost {
-  color: var(--color-ocean-teal);
-  text-shadow: 0 0 20px rgba(var(--color-ocean-teal-rgb), 0.25);
+  color: var(--color-warm-orange);
+  text-shadow: 0 0 20px rgba(var(--color-warm-orange-rgb), 0.22);
 }
 
 .project-number-badge {
@@ -450,13 +450,13 @@
   font-family: var(--font-body);
   font-size: 1.05rem;
   font-weight: 600;
-  color: var(--color-warm-yellow);
+  color: var(--color-warm-orange);
   line-height: 1.4;
   margin: 0;
 }
 
 [data-theme='light'] .project-subtitle-lead {
-  color: var(--color-ocean-teal);
+  color: var(--color-warm-orange);
 }
 
 /* 3. Highly Readable Long Description */
@@ -503,9 +503,9 @@
 
 .tech-badge-item:hover {
   transform: translateY(-2px);
-  border-color: var(--color-ocean-teal);
-  color: var(--color-ocean-teal);
-  box-shadow: 0 4px 12px rgba(60, 110, 113, 0.18);
+  border-color: var(--color-warm-orange);
+  color: var(--color-warm-orange);
+  box-shadow: 0 4px 12px rgba(var(--color-warm-orange-rgb), 0.18);
 }
 
 [data-theme='dark'] .tech-badge-item {
@@ -516,9 +516,9 @@
 
 [data-theme='dark'] .tech-badge-item:hover {
   background: #FFFFFF;
-  border-color: var(--color-warm-yellow);
+  border-color: var(--color-warm-orange);
   color: #000000;
-  box-shadow: 0 4px 14px rgba(244, 211, 94, 0.3);
+  box-shadow: 0 4px 14px rgba(var(--color-warm-orange-rgb), 0.3);
 }
 
 /* 5. Bottom Action Buttons Row */
@@ -558,16 +558,16 @@
 
 .project-action-btn--primary {
   color: var(--color-white);
-  background: var(--color-ocean-teal);
-  border-color: var(--color-ocean-teal);
-  box-shadow: 0 4px 14px rgba(var(--color-ocean-teal-rgb), 0.25);
+  background: var(--color-warm-orange);
+  border-color: var(--color-warm-orange);
+  box-shadow: 0 4px 14px rgba(var(--color-warm-orange-rgb), 0.25);
 }
 
 .project-action-btn--primary:hover {
-  background: #2f5658;
-  border-color: #2f5658;
+  background: #b84820;
+  border-color: #b84820;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(var(--color-ocean-teal-rgb), 0.4);
+  box-shadow: 0 6px 20px rgba(var(--color-warm-orange-rgb), 0.4);
 }
 
 .project-action-btn--expand {
@@ -1010,16 +1010,16 @@
 }
 
 .project-action-btn--primary {
-  color: var(--color-ocean-teal);
-  background: rgba(var(--color-ocean-teal-rgb), 0.12);
-  border-color: rgba(var(--color-ocean-teal-rgb), 0.28);
+  color: var(--color-white);
+  background: var(--color-warm-orange);
+  border-color: var(--color-warm-orange);
 }
 
 .project-action-btn--primary:hover {
   background: var(--gradient-accent);
   color: var(--color-white);
   border-color: transparent;
-  box-shadow: 0 4px 14px rgba(var(--color-ocean-teal-rgb), 0.35);
+  box-shadow: 0 4px 14px rgba(var(--color-warm-orange-rgb), 0.35);
 }
 
 .project-action-btn--expand {
